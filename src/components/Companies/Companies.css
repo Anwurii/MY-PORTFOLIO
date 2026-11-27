@@ -1,0 +1,172 @@
+/* ------------------------------------------------------------------ *
+ * The company carousel, under the hero.
+ *
+ * Every number is measured from the supplied recording (2746 × 178 at 2×,
+ * so halve it) and confirmed against the live reference section:
+ *
+ *   band        100 tall, the ink centred (39 above, 39 below)
+ *   ink         22 tall — the logos are normalised to exactly that
+ *   spacing     80 between items, and the same 80 between repeats
+ *   speed       32px/s, linear, infinite, leftward
+ *   colour      #d1d1d6
+ *   edges       masked away over the outer 8% on each side
+ *
+ * --gap is a TRAILING MARGIN on the item, not a flex gap on the row. That
+ * is what makes the loop seamless: the repeats abut, so the track is a
+ * whole number of rows wide and -100%/6 is exactly one row.
+ *
+ * --dur is one row's travel at 32px/s, so it has to match the row's real
+ * width: 837.4 / 32 = 26.17s at the design frame, and the two smaller
+ * breakpoints are the same sum at their own sizes. Adding a company makes
+ * the row wider, so raise --dur by (that item's width + 80) / 32 seconds
+ * or the band simply runs faster than the reference.
+ * ------------------------------------------------------------------ */
+.companies {
+  --gap: calc(80 * var(--u));
+  --ink: calc(22 * var(--u));
+  --dur: 26.17s;           /* 837.4px of row at 32px/s */
+
+  position: relative;
+  padding-block: calc(39 * var(--u));
+  /* `clip` rather than `hidden`: it cannot become a scroll container. */
+  overflow: clip;
+}
+
+/*
+ * The fade is a mask on the viewport, so it works over any background and
+ * costs nothing to keep in step with the page's colour.
+ */
+.companies__viewport {
+  overflow: clip;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.companies__track {
+  display: flex;
+  width: max-content;
+  animation: companies-scroll var(--dur) linear infinite;
+  will-change: transform;
+}
+
+.companies__row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.companies__item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  /* the spacing lives here, so the repeats meet exactly */
+  margin-right: var(--gap);
+}
+
+/*
+ * A fixed box with `object-fit: contain`: every mark is scaled to the same
+ * ink height, centred, and never distorted whatever its aspect ratio.
+ *
+ * The box is fixed rather than `width: auto` for the loop's sake. An auto
+ * width is the image's intrinsic ratio, which is 1:1 until the file has
+ * actually loaded — so the rows that were still lazy-loading measured
+ * ~2px wider than the ones that had finished, the copies stopped being
+ * identical, and the restart jumped. A fixed box cannot drift.
+ */
+.companies__logo {
+  display: block;
+  flex: 0 0 auto;
+  width: calc(26 * var(--u));
+  height: var(--ink);
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+.companies__name {
+  font-family: var(--font-sans);
+  font-size: calc(22 * var(--u));
+  line-height: var(--ink);
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: var(--c-logo-ink);
+  white-space: nowrap;
+}
+
+@keyframes companies-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  /* exactly one of the six copies — the next one lands where it began */
+  to   { transform: translate3d(-16.6666667%, 0, 0); }
+}
+
+/* ---- reduced motion: a static, readable list ----------------------- *
+ * Nothing moves and nothing is masked. Only the first copy is rendered,
+ * centred, and allowed to wrap so no name is ever cut off.
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .companies__viewport {
+    mask-image: none;
+    -webkit-mask-image: none;
+    padding-inline: calc(24 * var(--u));
+  }
+  .companies__track {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+  .companies__row:not(:first-child) { display: none; }
+  /*
+   * `flex: 0 1 auto` is what lets the row fall below its max-content width;
+   * without it the row keeps the width it would have had while scrolling
+   * and the first and last companies sit off both edges of a phone.
+   */
+  .companies__row {
+    flex: 0 1 auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: calc(16 * var(--u));
+  }
+  /* centred rather than left-aligned, so the trailing gap is not a margin */
+  .companies__item { margin-inline: calc(var(--gap) / 2); }
+}
+
+/* ---- tablet -------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .companies {
+    --gap: 56px;
+    --ink: 20px;
+    --dur: 21.2s;
+    padding-block: 30px;
+  }
+  .companies__name { font-size: 19px; }
+  .companies__logo { width: 24px; }
+  .companies__item { gap: 9px; }
+}
+
+/* ---- phone --------------------------------------------------------- */
+
+@media (max-width: 759px) {
+  .companies {
+    --gap: 40px;
+    --ink: 18px;
+    --dur: 17.6s;
+    padding-block: 22px;
+  }
+  .companies__name { font-size: 17px; }
+  .companies__logo { width: 21px; }
+  .companies__item { gap: 8px; }
+}

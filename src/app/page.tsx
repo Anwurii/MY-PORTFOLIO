@@ -1,6 +1,6 @@
 import { Nav } from '../components/Nav/Nav'
 import { Hero } from '../components/Hero/Hero'
-import { Ticker } from '../components/Ticker/Ticker'
+import { Companies } from '../components/Companies/Companies'
 import { Statement } from '../components/Statement/Statement'
 import { SelectedWork } from '../components/SelectedWork/SelectedWork'
 import { Experience } from '../components/Experience/Experience'
@@ -20,7 +20,7 @@ export default function HomePage() {
       <Nav />
       <main id="main">
         <Hero />
-        <Ticker />
+        <Companies />
         <SelectedWork />
         <Statement />
         <Experience />

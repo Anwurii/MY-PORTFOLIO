@@ -32,7 +32,7 @@ export function buildJsonLd() {
     url: SITE_URL,
     image: `${SITE_URL}${site.images.portrait}`,
     ...(site.email ? { email: `mailto:${site.email}` } : {}),
-    knowsAbout: [...site.ticker],
+    knowsAbout: [...site.skills],
   }
 
   const website = {

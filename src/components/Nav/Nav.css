@@ -61,51 +61,44 @@
   gap: calc(var(--nav-link-gap) * var(--nu));
 }
 
+/*
+ * All three links share one set of states — hover, keyboard focus and
+ * pressed — so "Resume" behaves exactly like "About" and "Projects".
+ * Resume opens a document rather than a page of this site, so it is never
+ * given aria-current and never styled as the current page.
+ */
 .nav__link {
   display: inline-block;
   font-size: calc(var(--fs-nav) * var(--nu));
   line-height: 1.2;
   color: var(--c-fg);
-  transition: opacity var(--dur-fast) var(--ease-out);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 a.nav__link:hover,
 a.nav__link:focus-visible { opacity: 0.7; }
-/* Resume has no file yet, so it is not a link — same colour, no hover. */
+a.nav__link:active { opacity: 0.55; transform: translateY(1px); }
+a.nav__link:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; border-radius: 3px; }
+
+/*
+ * No résumé file has been supplied yet, so the entry is a label rather
+ * than a link to a 404. Drop the PDF into public/resume/ and set
+ * RESUME_URL in src/data/site.ts and it becomes a link with the states
+ * above, with nothing else to change.
+ */
 .nav__link--off { cursor: default; opacity: 0.55; }
 
-/* ---- right-hand group: the theme mark, then "Write me" ---- */
+/*
+ * Right-hand group: "Write me" alone. The theme control that used to sit
+ * beside it is gone with the light theme, which returns the gap between
+ * the links and the button to the ~105px the reference shows.
+ */
 .nav__actions {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: calc(10 * var(--nu));
 }
-
-/*
- * Not in the reference. Kept because it is the only switch for the light
- * theme, and deliberately bare — no tile — so it reads as a mark rather
- * than a second button beside the real one.
- */
-.nav__theme {
-  display: grid;
-  place-items: center;
-  width: calc(34 * var(--nu));
-  height: calc(34 * var(--nu));
-  border-radius: calc(10 * var(--nu));
-  background: transparent;
-  color: var(--c-fg);
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-.nav__theme:hover { background: var(--c-surface); }
-.nav__theme:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
-.nav__theme svg { width: calc(18 * var(--nu)); height: calc(18 * var(--nu)); }
-
-/* The theme control shows one mark per theme, chosen by CSS rather than by
-   React state, so it is correct on the very first paint. */
-.nav__theme-mark { display: none; }
-.nav__theme-mark--sun { display: grid; place-items: center; }
-:root[data-theme='light'] .nav__theme-mark--sun { display: none; }
-:root[data-theme='light'] .nav__theme-mark--moon { display: grid; place-items: center; }
 
 .nav__write {
   display: inline-flex;
@@ -123,9 +116,12 @@ a.nav__link:focus-visible { opacity: 0.7; }
   letter-spacing: calc(-0.2 * var(--nu));
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 .nav__write:hover { background: color-mix(in srgb, var(--c-surface) 72%, var(--c-fg)); }
+.nav__write:active { transform: translateY(1px); }
 .nav__write:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
 .nav__write svg { width: calc(18 * var(--nu)); height: calc(18 * var(--nu)); }
 .nav__write--off { opacity: 0.45; cursor: not-allowed; }
@@ -159,7 +155,9 @@ a.nav__link:focus-visible { opacity: 0.7; }
   font-size: 16px;
   line-height: 24px;
 }
-.nav__panel-link:hover { background: var(--c-surface); }
+a.nav__panel-link:hover { background: var(--c-surface); }
+a.nav__panel-link:active { background: var(--c-surface-2); }
+a.nav__panel-link:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
 .nav__panel-link--row {
   display: flex;
   width: 100%;

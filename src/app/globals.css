@@ -8,7 +8,6 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 120px;
 }
-:root[data-theme='light'] { color-scheme: light; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

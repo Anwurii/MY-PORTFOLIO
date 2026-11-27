@@ -24,7 +24,7 @@ recording as the animation reference for the project highlight.
 | 1 | **Which mark belongs to which company** | Two of the four uploads were unlabelled. Green lightning → **Senta** (it is the one in the design itself) and blue "R" → **Remotah** are certain. The orange notched square I read as a **K** and assigned to **Kariiya**; the white asterisk went to **Jobtech Alliance**. If those two are swapped, swap the `logo` paths in `site.hero.highlights`. |
 | 2 | **"Kariya" vs "Kariiya"** | The approved highlight copy says "At Kariya". The Behance project, Selected Work and Selected experience all say **Kariiya**, so the hero says Kariiya too rather than contradicting the rest of the page. Say the word and it changes. |
 | 3 | **The headline is ~3% smaller than the export** | You specified 140px / 180px at −4px and I treated that as the source of truth. Measured, the artwork actually renders at about **144px / 184px**: "HEY, I’M" is 520.1px wide in the export and 506.1px here, "ANWURII" 778.7px against 760.8px. Positions and baselines match exactly; only the glyph widths differ. Bump `--fs-hero-1` / `--fs-hero-2` in `tokens.css` to 144 / 184 if you want the export's size instead. |
-| 4 | **The theme switch is not in your design** | Your nav is avatar · About · Projects · Resume · Write me, and nothing else. The light theme has no other switch anywhere on the site, so I kept it as a bare sun/moon mark in the empty space the design leaves between Resume and the button. Remove `.nav__theme` from `Nav.tsx` and the light theme becomes unreachable — your call. |
+| 4 | ~~**The theme switch is not in your design**~~ | **Resolved.** The control is gone and so is the light theme: no `data-theme`, no stored preference, no inline theme script, and `color-scheme: dark` on `<html>`. A light system setting changes nothing, on first load or after a reload. The nav is now avatar · About · Projects · Resume · Write me, exactly as the design has it. |
 | 5 | **A second portrait is now in the repo** | The photograph in the new design is the blue-wall one you uploaded with this brief, not the studio portrait already in the project. It is installed as `public/images/portrait-hero.jpg` and used **only** by the hero and the nav avatar; the footer, the closing panel and the schema.org `Person` still use `public/images/portrait.jpg`, because those sections were approved and are out of scope here. Two different photographs of you now appear on one page. |
 | 6 | **Which words are white** | "Company names and key outcomes are white; connecting text is muted gray" needed a decision about where the outcome starts in each sentence. No wording was added or changed — only the span that carries the emphasis: *68% to 41%*, *clear user journeys and detailed designs*, *find work, manage contracts, and get paid*, *reusable components for future pages*. |
 
@@ -40,7 +40,7 @@ where it differs):
 | "HEY, I’M" ink left / baseline | 409.8 / 351.6 | 409.8 / 351.6 |
 | portrait | 151.2 × 189.0 at (960.9, 201.9), 4px radius | exact |
 | "ANWURII" ink left / baseline | 555.6 / 561.0 | 555.6 / 560.9 |
-| highlight | centred, 30px, single-line baseline 653.2 | centred, 30px, two-line block centred on 641 |
+| highlight | centred, 30px, single-line baseline 653.2 | centred, **28px / 34**, single line — all four entries, widest (Kariiya) 1436 inside 1480 |
 | introduction | 30px on a 48 pitch, column from x 64.3 | 30px / 48, column widened 846 → 1000 so the longer approved copy still sets three lines |
 | PUT ME TO WORK | 252.1 × 63.2 at (1196.7, 770.4), 4px radius | 252.1 × 63.2 at (1195.9, 769.6) |
 
@@ -50,15 +50,72 @@ sentence leaving upward under a blur while the incoming one arrives from below a
 beat later. Built as 4000ms / 300ms with a 90ms delay on the arriving line. The
 whole sentence changes as one group. All four entries occupy the same CSS grid
 cell, so the block is already as tall as the longest at every width — measured
-constant at 82px (1512) and 71px (390) right through a full cycle.
+constant at 71px (1512, one line at 28/34) and 71px (375/390, three lines at
+16/23) right through a full cycle.
+
+**The halo behind ANWURII is gone.** An earlier pass read a soft glow behind
+the second headline line in the export and reproduced it as a `text-shadow`.
+It was not in the design. Both lines are now flat, solid `--c-fg` — no
+shadow, no filter, no duplicated layer, and nothing is left blurred after any
+reveal. The clip boxes keep their padding, which only ever protected settled
+capitals from being shaved.
+
+## The company carousel
+
+`src/components/Companies/` replaces the old skills ticker in the same slot,
+between the hero and Selected Work. The skills themselves are not lost —
+`site.skills` still feeds the search keywords and schema.org `knowsAbout`;
+they are simply no longer the thing in that band.
+
+Measured from the supplied recording (`Screen Recording 2026-11-27 at
+14.01.28.mov`, 2746 × 178 at 2× — so halve every number) and confirmed
+against the live reference section at mideajibade.com:
+
+| | Reference | Built |
+|---|---|---|
+| ink height | 22 (logos normalised to it) | 22, a fixed box with `object-fit: contain` |
+| spacing | 80 between items, and between repeats | 80 |
+| speed | 32.0 px/s, linear, leftward, never pausing | measured 32.00 px/s desktop, 32.1 px/s phone |
+| band | 100 tall, ink centred | 100 |
+| edge fade | mask, transparent → solid at 8% and back from 92% | same |
+| name colour | #d1d1d6 | `--c-logo-ink: #d1d1d6` |
+| loop | translate one row, repeat | one row to within **0.002px** — measured, see below |
+
+Two differences from the recording, both deliberate:
+
+- **The marks keep their own colours.** The reference bakes every logo into
+  one grey SVG mask, which would mean recolouring Senta's green, Kariiya's
+  orange, Remotah's blue and the Jobtech asterisk to a single grey. These are
+  real companies' marks and they are used in their own colours elsewhere on
+  the page, so they are left alone. The *names* take the reference's grey.
+- **Name, not wordmark.** The reference's items are each company's own
+  logotype. Only the marks were supplied here, so the name is set in the
+  site's own face (22px / 500, −0.02em) beside it.
+
+**Why the loop is exactly seamless.** The 80px spacing is a trailing margin
+on the item rather than a flex `gap` on the row, so the six copies abut and
+the track is a whole number of rows wide; `translateX(-16.6667%)` is then
+exactly one row. Measured: the track travels 837.420 against a row width of
+837.422, and at the end of the cycle copy 2 sits at x = 0.000, pixel for
+pixel where copy 1 started.
+
+One trap worth recording: with `width: auto` the logos measured ~2px narrower
+once loaded than while still lazy-loading (an unloaded `next/image` uses the
+1:1 ratio from its `width`/`height` props), so the rows were *not* identical
+and the restart jumped. The fixed box is what fixes that.
+
+**To add a company:** add `{ id, name, logo }` to `site.companies.items` and
+raise `--dur` in `Companies.css` by `(that item's width + 80) / 32` seconds,
+or the band simply runs faster than 32px/s. Do not add an entry without the
+company's own supplied mark.
 
 ## Still missing
 
 | # | What | Needed for | Current state |
 |---|------|-----------|---------------|
-| 1 | **Resume PDF** | Nav → Resume, and "View full resume here" in Selected experience | No file; `public/resume/` is empty. Both render with their normal wording but nothing to click, plus "(file not supplied yet)" for screen readers. Drop a PDF in `public/resume/` and set `resumeUrl` in `src/data/site.ts` — both become real links, nothing else changes. |
+| 1 | **Resume PDF** — *still the one blocker* | Nav → Resume, and "View full resume here" in Selected experience | No file; `public/resume/` is empty. The brief asked for Resume to be an enabled link to the actual PDF and there is no PDF to link to, so it stays a label with "(file not supplied yet)" for screen readers rather than a link to a 404. **Drop the PDF into `public/resume/` and set `RESUME_URL` at the top of `src/data/site.ts`** — the nav entry and the résumé dialog both read that one constant, so both go live with nothing else to change. Verified by temporarily pointing `RESUME_URL` at a real file: Resume then renders as `<a target="_blank" rel="noopener noreferrer">`, in the same class as About and Projects (so the same hover, focus and pressed states), tabbable in order with a visible 2px focus ring, and with no `aria-current` — it opens a document, it is not a page of the site. |
 | 2 | **Helvetica Neue web fonts** | Everything | None supplied — see "Typeface" below. |
-| 3 | **Icon exports** | The two nav icons | None supplied. Both are hand-drawn SVG traced from the reference (`src/components/Nav/NavIcons.tsx`). Close, but not your originals. |
+| 3 | **Icon exports** | The nav compose icon | None supplied. It is a hand-drawn SVG traced from the reference (`src/components/Nav/NavIcons.tsx`). Close, but not your original. (The sun and moon went with the theme control.) |
 | 4 | **Kariiya project cover** | Selected Work bottom-right tile, and the Kariiya hover preview in Selected experience | `kariya-placeholder.svg` at 1400 × 1105, labelled in the artwork and marked with a dashed outline. The experience reference shows the real orange Kariiya mockup in that preview; it has still not been supplied, so the stand-in is used there too and carries a screen-reader note. |
 | 5 | **Project destinations** | Selected Work | None. All four tiles render as non-interactive `<figure>`s rather than links that go nowhere. The hover and focus styles are already written against `a.work__link`, so they start working the moment `href` values land in `src/data/site.ts`. |
 | 6 | **Social destinations** | Footer | None. LinkedIn, Twitter, GitHub and Behance render as dimmed, non-interactive marks, each with a screen-reader note that the link is not supplied. |

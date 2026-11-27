@@ -58,8 +58,5 @@
  * Light theme. A white-to-silver gradient is invisible on white, so the
  * light theme keeps its flat dark stroke and full ink opacity.
  */
-:root[data-theme='light'] .pgrid__lines { opacity: 1; }
-:root[data-theme='light'] .pgrid__lines line { stroke: var(--c-grid-line); }
 @media (max-width: 759px) {
-  :root[data-theme='light'] .pgrid__lines line { stroke: var(--c-grid-line-mobile); }
 }

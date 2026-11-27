@@ -8,11 +8,34 @@
 
 export type Unconfirmed<T> = T | null
 
+/**
+ * The résumé document.
+ *
+ * Defined above `site` so the nav entry and `site.resumeUrl` are literally
+ * the same value — the navigation link and the résumé dialog can never
+ * disagree about whether the file exists.
+ *
+ * Set this to the public path of the PDF (for example
+ * `'/resume/anwuri-alabi.pdf'`) once the file is in `public/resume/`. While
+ * it is null the nav renders "Resume" as a non-interactive label rather
+ * than a link to a 404, and the résumé dialog says the file is missing.
+ */
+const RESUME_URL = null as Unconfirmed<string>
+
 export interface NavLink {
   label: string
   /** in-page anchor, or null when the destination is not yet supplied */
   href: Unconfirmed<string>
   kind: 'anchor' | 'file'
+}
+
+/** One company in the carousel under the hero. */
+export interface Company {
+  id: string
+  /** Shown beside the mark, in the site's own face. */
+  name: string
+  /** The company's own supplied mark. */
+  logo: string
 }
 
 export interface Project {
@@ -119,8 +142,8 @@ export const site = {
    */
   email: 'alabiamazingrace3@gmail.com' as Unconfirmed<string>,
 
-  /** No resume file was supplied. See ASSET-CHECKLIST.md. */
-  resumeUrl: null as Unconfirmed<string>,
+  /** No resume file was supplied. See RESUME_URL above and ASSET-CHECKLIST.md. */
+  resumeUrl: RESUME_URL,
 
   /** The contact button in the navigation, as the design labels it. */
   navCta: 'Write me',
@@ -128,7 +151,11 @@ export const site = {
   nav: [
     { label: 'About', href: '#intro', kind: 'anchor' },
     { label: 'Projects', href: '#work', kind: 'anchor' },
-    { label: 'Resume', href: null, kind: 'file' },
+    /*
+     * A plain link to the document, opened in a new tab. It is never marked
+     * as the current page: it does not navigate the site, it opens a file.
+     */
+    { label: 'Resume', href: RESUME_URL, kind: 'file' },
   ] satisfies NavLink[],
 
   hero: {
@@ -215,7 +242,38 @@ export const site = {
     ] satisfies IntroShot[],
   },
 
-  ticker: ['PRODUCT THINKING', 'BUILDING', 'MOBILE DESIGN', 'WEBSITE DESIGN'],
+  /**
+   * Skills. No longer rendered — the band under the hero is the company
+   * carousel below — but still the honest answer to "what does she work
+   * on", so it stays as metadata: search keywords and schema.org
+   * `knowsAbout`.
+   */
+  skills: ['PRODUCT THINKING', 'BUILDING', 'MOBILE DESIGN', 'WEBSITE DESIGN'],
+
+  /**
+   * The company carousel under the hero.
+   *
+   * THIS IS THE LIST TO EDIT when another company is confirmed: add a
+   * `{ id, name, logo }` here and the carousel picks it up — the track
+   * duplicates itself and the loop re-times automatically, so nothing else
+   * has to change.
+   *
+   * Every mark is a file the owner supplied. Do not add an entry without
+   * one: an invented or downloaded mark would misrepresent a real company.
+   */
+  companies: {
+    label: 'Teams I’ve designed for',
+    items: [
+      { id: 'senta', name: 'Senta', logo: '/images/logos/senta.png' },
+      { id: 'kariiya', name: 'Kariiya', logo: '/images/logos/kariiya.png' },
+      { id: 'remotah', name: 'Remotah', logo: '/images/logos/remotah.png' },
+      {
+        id: 'jobtech',
+        name: 'Jobtech Alliance',
+        logo: '/images/logos/jobtech-alliance.png',
+      },
+    ] satisfies Company[],
+  },
 
   work: {
     heading: 'SELECTED WORK',

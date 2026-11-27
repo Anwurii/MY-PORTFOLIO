@@ -45,7 +45,7 @@
 
 /*
  * Each line is its own clip box and the ink rises out of it. The box is
- * padded — generously at the top and sides so the glow on ANWURII is never
+ * padded — generously at the top and sides so a settled capital is never
  * shaved, and just enough at the bottom to clear the comma in "HEY," — and
  * the padding is cancelled by equal negative margins so none of it moves
  * the layout. Settled letters are therefore never clipped; only the travel
@@ -72,8 +72,12 @@
 }
 
 /*
- * The second line carries the soft halo the reference puts behind it, and
- * sits 34.65 below the first (a 209.4 baseline pitch) and 148 in from it.
+ * The second line sits 24.35 below the first (a 209.4 baseline pitch) and
+ * 156.6 in from it.
+ *
+ * No text-shadow, no filter, no duplicated layer: both lines are flat,
+ * solid --c-fg. (An earlier pass read a halo behind ANWURII in the export
+ * and reproduced it; the design has none.)
  */
 .hero__line--2 {
   --pad-t: calc(58 * var(--u));
@@ -83,11 +87,6 @@
   letter-spacing: -0.0222em;          /* -4px at 180 */
   margin-top: calc(24.35 * var(--u) - var(--pad-t));
   margin-left: calc(156.6 * var(--u) - var(--pad-x));
-  text-shadow: 0 calc(6 * var(--u)) calc(30 * var(--u)) rgba(255, 255, 255, 0.4);
-}
-
-:root[data-theme='light'] .hero__line--2 {
-  text-shadow: 0 calc(6 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, 0.22);
 }
 
 /* ---- portrait ------------------------------------------------------ */
@@ -113,10 +112,17 @@
 
 /* ---- the rotating project highlight -------------------------------- */
 
+/*
+ * The line runs the full width of the canvas, inset only by 16. It is
+ * deliberately wider than the introduction below it: at 28px the longest
+ * entry (Kariiya) measures 1436, so the old 1180 container is what used
+ * to wrap it. 1480 of usable width leaves ~44 of slack — enough for the
+ * Arial fallback, which measures a touch narrower here, not wider.
+ */
 .hero__hl {
   position: absolute;
-  left: calc(64 * var(--u));
-  right: calc(64 * var(--u));
+  left: calc(16 * var(--u));
+  right: calc(16 * var(--u));
   top: calc(600 * var(--u));
   display: grid;
   place-items: center;
@@ -131,15 +137,15 @@
 .hero__hl-stack {
   display: grid;
   width: 100%;
-  max-width: calc(1180 * var(--u));
   margin-inline: auto;
 }
 
 .hero__hl-item {
   grid-area: 1 / 1;
   margin: 0;
+  font-family: var(--font-sans);
   font-size: calc(var(--fs-hl) * var(--u));
-  line-height: 1.35;
+  line-height: calc(var(--lh-hl) * var(--u));
   letter-spacing: -0.005em;
   opacity: 0;
 }
@@ -319,7 +325,6 @@
     font-size: 68px;
     margin-top: calc(6px - var(--pad-t));
     margin-left: calc(0px - var(--pad-x));
-    text-shadow: 0 3px 16px rgba(255, 255, 255, 0.34);
   }
 
   .hero__hl {
@@ -335,8 +340,13 @@
   }
   .hero__hl-item {
     font-size: 16px;
-    line-height: 1.45;
+    line-height: 23px;
   }
+  /*
+   * At phone width the sentence has to wrap, so the "At <mark> Company"
+   * group gives up its nowrap — nothing is clipped and nothing overflows.
+   */
+  .hero__hl-lead { white-space: normal; }
 
   .hero__foot {
     position: static;

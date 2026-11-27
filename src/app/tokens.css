@@ -37,6 +37,7 @@
   --c-grid-line-mobile: rgba(255, 255, 255, 0.15);
   --c-outline:       #ffffff;   /* nav border */
   --c-nav-link:      #aca8a8;   /* About · Projects · Resume */
+  --c-logo-ink:      #d1d1d6;   /* company carousel — measured off the recording */
   --c-focus:         #ffffff;
 
   /* ---- type ----
@@ -57,7 +58,8 @@
   --ls-hero:    -4;
   --lh-hero:    209.4;          /* measured baseline pitch */
 
-  --fs-hl:      30;             /* the rotating project highlight */
+  --fs-hl:      28;             /* the rotating project highlight */
+  --lh-hl:      34;             /* ~1.214 — the supplied 28 / 34 */
 
   --fs-lead:    30;             /* the hero introduction */
   --ls-lead:    -0.02em;
@@ -100,26 +102,3 @@
   :root { --dur-fast: 1ms; --dur-base: 1ms; }
 }
 
-/*
- * Light theme. The reference only shows the dark design, so these values are
- * a derived counterpart, not a transcription.
- */
-:root[data-theme='light'] {
-  --c-bg:            #ffffff;
-  --c-fg:            #000000;
-  --c-fg-muted:      #4d4d4d;
-  --c-fg-dim:        #6e6e6e;
-  --c-heading-gray:  #8e8e8e;
-  --c-accent:        #d31b18;
-  --c-accent-dim:    #a81512;
-
-  --c-surface:       #f1f1f1;
-  --c-surface-2:     #e4e4e4;
-  --c-rule:          rgba(0, 0, 0, 0.5);
-  --c-hairline:      rgba(0, 0, 0, 0.16);
-  --c-grid-line:        rgba(0, 0, 0, 0.18);
-  --c-grid-line-mobile: rgba(0, 0, 0, 0.12);
-  --c-outline:       #000000;
-  --c-nav-link:      #6b6868;   /* derived: #aca8a8 fails contrast on white */
-  --c-focus:         #000000;
-}

@@ -35,9 +35,9 @@ shadows, sections or effects that are not in the reference.
 
 - **Next.js 16 (App Router) + React 19 + TypeScript**
 - Plain CSS, one stylesheet per component, tokens in `src/app/tokens.css`
-- No animation library. The hero entrance is pure CSS; the scroll reveals use
-  `src/hooks/useInView.ts` (IntersectionObserver + a scroll backstop) with the
-  transition in `src/components/Reveal/Reveal.css`
+- No animation library. The hero entrance and the company carousel are pure
+  CSS; the scroll reveals use `src/hooks/useInView.ts` (IntersectionObserver +
+  a scroll backstop) with the transition in `src/components/Reveal/Reveal.css`
 - `next/image` for every bitmap. The hero portrait carries `priority`.
 - `lucide-react` for UI icons; brand marks are inline SVG
 - Helvetica Neue via the local system stack — **no web font files**, so it is
@@ -64,8 +64,9 @@ the response, which is the point of the Next.js move: most AI crawlers and
 several search crawlers do not execute JavaScript.
 
 Keep it that way. Only these are `'use client'`, and only because they hold
-state or touch browser APIs: `Nav`, `Ticker`, `Reveal`, `CopyEmail`,
-`BackToTop`. Everything else is a server component. Before adding
+state or touch browser APIs: `Nav`, `Reveal`, `CopyEmail`, `BackToTop`,
+`ProjectHighlight`. Everything else is a server component — the company
+carousel included, which is why it has no controls. Before adding
 `'use client'` to a section, check whether the interactive part can be split
 into a small leaf component instead.
 
@@ -81,39 +82,45 @@ The section copy must all be there.
 ## Hydration rules (learned the hard way)
 
 The page is prerendered, so **the server cannot know anything browser-specific**
-— stored theme, window size, locale, time. Anything read during render that
-the server could not produce causes a hydration mismatch, and React responds
-by throwing away the server HTML and re-rendering the whole tree on the
-client. That costs the SSR benefit the Next.js move was for.
+— window size, locale, time. Anything read during render that the server could
+not produce causes a hydration mismatch, and React responds by throwing away
+the server HTML and re-rendering the whole tree on the client. That costs the
+SSR benefit the Next.js move was for.
 
-Three rules that keep it clean:
-
-1. **Never read `localStorage` (or any browser state) during render.** Use
-   `useSyncExternalStore` with a server snapshot that matches what the server
-   rendered — see `src/hooks/useTheme.ts`.
-2. **Never branch rendered output on that state.** The theme control renders
-   *both* the sun and the moon and lets CSS pick one off
-   `<html data-theme>`; the attribute is set before first paint, so the right
-   mark is painted immediately without React being involved. Same for labels:
-   keep them static and let `aria-pressed` carry the state.
+1. **Never read browser state during render.** `useSyncExternalStore` with a
+   server snapshot that matches what the server rendered is the pattern; see
+   `src/hooks/useInView.ts` for the observer version.
+2. **Never branch rendered output on that state.** Keep labels static and let
+   `aria-pressed` carry the state.
 3. **Constants shared between an inline script and a client hook must live in
-   a module with no `'use client'`** — `src/lib/theme.ts`. Importing a value
+   a module with no `'use client'`** — `src/lib/intro.ts`. Importing a value
    from a `'use client'` module into a server component gives you a client
    reference stub, not the value, and it serialises into the script as a
    function that throws. That bug is silent: the build passes and the script
    runs, it just reads the wrong key.
 
 `<html>` carries `suppressHydrationWarning`. It covers that element's own
-attributes only, and it is there for two reasons: the theme script rewrites
-`data-theme` before hydration, and browser extensions inject attributes there
-(`webcrx`, `cz-shortcut-listen`, `data-lt-installed`). It does **not** excuse
-a mismatch anywhere else — fix those properly.
+attributes only, and it is there because browser extensions inject attributes
+there (`webcrx`, `cz-shortcut-listen`, `data-lt-installed`) and because the
+intro script sets a class before hydration. It does **not** excuse a mismatch
+anywhere else — fix those properly.
 
 Inline scripts go through `src/components/InlineScript.tsx`, which renders
 `type="text/javascript"` on the server and `text/plain` on the client so
 React does not warn. `next/script` with `beforeInteractive` is **not** an
 alternative for inline code: it is for fetching external files by `src`, it
 emits nothing for inline content, and it does not block hydration.
+
+## Dark only
+
+There is no light theme and no theme control. `<html>` carries no
+`data-theme`, nothing is stored, there is no inline theme script, and
+`color-scheme: dark` is set on `<html>` and in the viewport metadata — so a
+light system setting changes nothing, on first load or after a reload.
+
+Still use the colour tokens in `src/app/tokens.css` rather than hard-coded
+`#000` / `#fff`: they are what keeps the palette in one place. Do not
+reintroduce a `:root[data-theme='light']` block.
 
 ## SEO
 
@@ -156,8 +163,16 @@ emits nothing for inline content, and it does not block hydration.
 - The site is dark-first with a working light theme (`data-theme` on `<html>`,
   see `src/hooks/useTheme.ts`). Every new section must use the colour tokens,
   never a hard-coded `#000` or `#fff`, so both themes keep working.
-- Sections in order: Nav · Hero · Ticker · Selected Work · Statement ·
+- Sections in order: Nav · Hero · Companies · Selected Work · Statement ·
   Selected experience · How I Work · Before You Ask · Closing · Footer.
+- Both headline lines are flat, solid `--c-fg`. No text-shadow, no filter, no
+  duplicated glow layer — the design has no halo behind ANWURII.
+- The company carousel's 80px spacing is a trailing margin on the item, never
+  a flex `gap` on the row. That is what makes the six copies abut, the track
+  a whole number of rows wide, and `translateX(-16.6667%)` exactly one row.
+  Its logos need a fixed box: with `width: auto` an unloaded `next/image`
+  reports its `width`/`height` ratio instead of the file's, the rows stop
+  being identical, and the loop jumps.
 
 ## Milestones
 
@@ -171,8 +186,11 @@ emits nothing for inline content, and it does not block hydration.
 5. ✅ Second hero design: new nav (portrait avatar + "Write me"), two-line
    headline, rotating project highlight — measured against
    `design-reference/hero-reference-v2.webp`
-6. ⬜ Remaining: case study narrative content (blocked — see
-   ASSET-CHECKLIST.md), deeper a11y audit
+6. ✅ Dark only (theme control and light theme removed), glow removed from
+   ANWURII, highlight set to 28 / 34 on one line, skills ticker replaced by
+   the company carousel
+7. ⬜ Remaining: résumé PDF (blocked), case study narrative content (blocked
+   — see ASSET-CHECKLIST.md), deeper a11y audit
 
 Migrated from Vite to Next.js after milestone 3. The hero was rebuilt at
 milestone 5 against a second design; the first one (six interleaved words on a

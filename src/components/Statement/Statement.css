@@ -28,15 +28,6 @@
   background-size: 21.6px 21.6px;
 }
 
-:root[data-theme='light'] .statement {
-  background-color: #f3f3f4;
-  background-image: radial-gradient(
-    circle at center,
-    rgba(0, 0, 0, 0.1) 1.1px,
-    transparent 1.2px
-  );
-}
-
 /*
  * The stage is exactly the headline box, and it is what the labels are
  * positioned against — which is what keeps them tucked against the type

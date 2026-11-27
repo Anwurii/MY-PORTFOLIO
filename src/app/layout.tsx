@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { site } from '../data/site'
 import { SITE_URL, buildJsonLd, hasRealDomain } from '../lib/seo'
-import { themeScript } from '../lib/theme'
 import { introScript } from '../lib/intro'
 import { InlineScript } from '../components/InlineScript'
 import { Cursor } from '../components/Cursor/Cursor'
@@ -24,7 +23,7 @@ export const metadata: Metadata = {
     'portfolio',
     'UI design',
     'UX design',
-    ...site.ticker.map((t) => t.toLowerCase()),
+    ...site.skills.map((t) => t.toLowerCase()),
   ],
   alternates: { canonical: '/' },
   openGraph: {
@@ -60,7 +59,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#000000',
-  colorScheme: 'dark light',
+  /* The site is dark only. Telling the UA so keeps form controls,
+     scrollbars and the address bar dark even under a light system. */
+  colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
 }
@@ -69,16 +70,17 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     /*
-     * suppressHydrationWarning is needed on <html> for two reasons, and it
-     * only covers this element's own attributes — not its descendants:
-     *  1. the script above intentionally rewrites data-theme before React
-     *     hydrates, so the attribute legitimately differs from the HTML;
-     *  2. browser extensions commonly inject attributes here (webcrx,
-     *     data-lt-installed, cz-shortcut-listen …) before React loads.
+     * The site is dark only: there is no theme attribute, no stored
+     * preference and no inline theme script, so a light system setting
+     * changes nothing and a reload cannot bring a light theme back.
+     *
+     * suppressHydrationWarning stays, and it only covers this element's own
+     * attributes — not its descendants. Browser extensions commonly inject
+     * attributes here (webcrx, data-lt-installed, cz-shortcut-listen …)
+     * before React loads, and the intro script sets a class on <html>.
      */
-    <html lang="en" dir="ltr" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
-        <InlineScript html={themeScript} />
         {/* Decides the intro before the hero has painted a frame. The
             replay flag is development-only. */}
         <InlineScript html={introScript(process.env.NODE_ENV !== 'production')} />
