@@ -113,12 +113,28 @@ company's own supplied mark.
 
 | # | What | Needed for | Current state |
 |---|------|-----------|---------------|
-| 1 | **Resume PDF** — *still the one blocker* | Nav → Resume, and "View full resume here" in Selected experience | No file; `public/resume/` is empty. The brief asked for Resume to be an enabled link to the actual PDF and there is no PDF to link to, so it stays a label with "(file not supplied yet)" for screen readers rather than a link to a 404. **Drop the PDF into `public/resume/` and set `RESUME_URL` at the top of `src/data/site.ts`** — the nav entry and the résumé dialog both read that one constant, so both go live with nothing else to change. Verified by temporarily pointing `RESUME_URL` at a real file: Resume then renders as `<a target="_blank" rel="noopener noreferrer">`, in the same class as About and Projects (so the same hover, focus and pressed states), tabbable in order with a visible 2px focus ring, and with no `aria-current` — it opens a document, it is not a page of the site. |
+| 1 | ~~**Resume PDF**~~ | Nav → Resume, and the résumé dialog in Selected experience | **Supplied.** Your "Anwuriii Resume.pdf" (5 pages, 101,182 bytes) is in the repo byte for byte as `public/resume/anwuri-alabi-resume.pdf` — renamed only so the URL has no spaces or capitals; the SHA-256 matches the original. `RESUME_URL` at the top of `src/data/site.ts` points at it, and the nav entry and the dialog both read that one constant. Served as `application/pdf`, 200. |
 | 2 | **Helvetica Neue web fonts** | Everything | None supplied — see "Typeface" below. |
 | 3 | **Icon exports** | The nav compose icon | None supplied. It is a hand-drawn SVG traced from the reference (`src/components/Nav/NavIcons.tsx`). Close, but not your original. (The sun and moon went with the theme control.) |
 | 4 | **Kariiya project cover** | Selected Work bottom-right tile, and the Kariiya hover preview in Selected experience | `kariya-placeholder.svg` at 1400 × 1105, labelled in the artwork and marked with a dashed outline. The experience reference shows the real orange Kariiya mockup in that preview; it has still not been supplied, so the stand-in is used there too and carries a screen-reader note. |
 | 5 | **Project destinations** | Selected Work | None. All four tiles render as non-interactive `<figure>`s rather than links that go nowhere. The hover and focus styles are already written against `a.work__link`, so they start working the moment `href` values land in `src/data/site.ts`. |
 | 6 | **Social destinations** | Footer | None. LinkedIn, Twitter, GitHub and Behance render as dimmed, non-interactive marks, each with a screen-reader note that the link is not supplied. |
+
+### A note on the résumé dialog
+
+"See more experience" opens a dialog that embeds the PDF in an `<object>`,
+which renders the browser's own viewer. I confirmed the dialog opens, locks
+the page, points `<object data>` and "Download résumé" at the right file, and
+that the browser actually fetches it (200, `application/pdf`). I could **not**
+confirm the document renders inside the frame: the preview browser used for
+these checks has no PDF viewer at all — it offers to download a PDF rather
+than display one — so the frame paints empty there. On Chrome, Safari or
+Firefox it will show the native viewer. Worth a look on your own machine.
+
+Nothing is lost if a visitor's browser cannot embed it either: the `<object>`
+carries an "Open PDF" link as its fallback, and the dialog's bar always has
+"Download résumé". The nav's own "Resume" is a plain link that opens the file
+in a new tab and does not depend on embedding at all.
 
 ## Typeface — please read
 

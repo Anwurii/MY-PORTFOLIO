@@ -15,12 +15,14 @@ export type Unconfirmed<T> = T | null
  * the same value — the navigation link and the résumé dialog can never
  * disagree about whether the file exists.
  *
- * Set this to the public path of the PDF (for example
- * `'/resume/anwuri-alabi.pdf'`) once the file is in `public/resume/`. While
- * it is null the nav renders "Resume" as a non-interactive label rather
- * than a link to a 404, and the résumé dialog says the file is missing.
+ * The file is `public/resume/anwuri-alabi-resume.pdf` — the owner's own
+ * "Anwuriii Resume.pdf", copied in byte for byte and renamed for the URL.
+ *
+ * Set this back to `null` if the file is ever removed: the nav then renders
+ * "Resume" as a non-interactive label rather than a link to a 404, and the
+ * résumé dialog says the file is missing.
  */
-const RESUME_URL = null as Unconfirmed<string>
+const RESUME_URL = '/resume/anwuri-alabi-resume.pdf' as Unconfirmed<string>
 
 export interface NavLink {
   label: string
@@ -142,7 +144,7 @@ export const site = {
    */
   email: 'alabiamazingrace3@gmail.com' as Unconfirmed<string>,
 
-  /** No resume file was supplied. See RESUME_URL above and ASSET-CHECKLIST.md. */
+  /** The supplied résumé. See RESUME_URL above. */
   resumeUrl: RESUME_URL,
 
   /** The contact button in the navigation, as the design labels it. */
@@ -376,9 +378,12 @@ export const site = {
       close: 'Close',
       download: 'Download résumé',
       open: 'Open PDF',
-      /** Shown in place of the document until a file is supplied. */
+      /**
+       * Only reachable if RESUME_URL is set back to null — kept so the
+       * dialog degrades honestly rather than rendering an empty frame.
+       */
       missing:
-        'The résumé file has not been supplied yet. Drop a PDF into public/resume/ and set resumeUrl in src/data/site.ts.',
+        'The résumé file has not been supplied yet. Drop a PDF into public/resume/ and set RESUME_URL in src/data/site.ts.',
     },
     entries: [
       {

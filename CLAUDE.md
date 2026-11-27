@@ -189,8 +189,8 @@ reintroduce a `:root[data-theme='light']` block.
 6. ✅ Dark only (theme control and light theme removed), glow removed from
    ANWURII, highlight set to 28 / 34 on one line, skills ticker replaced by
    the company carousel
-7. ⬜ Remaining: résumé PDF (blocked), case study narrative content (blocked
-   — see ASSET-CHECKLIST.md), deeper a11y audit
+7. ⬜ Remaining: case study narrative content (blocked — see
+   ASSET-CHECKLIST.md), deeper a11y audit
 
 Migrated from Vite to Next.js after milestone 3. The hero was rebuilt at
 milestone 5 against a second design; the first one (six interleaved words on a
