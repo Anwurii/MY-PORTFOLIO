@@ -123,13 +123,13 @@ company's own supplied mark.
 ### A note on the résumé dialog
 
 "See more experience" opens a dialog that embeds the PDF in an `<object>`,
-which renders the browser's own viewer. I confirmed the dialog opens, locks
-the page, points `<object data>` and "Download résumé" at the right file, and
-that the browser actually fetches it (200, `application/pdf`). I could **not**
-confirm the document renders inside the frame: the preview browser used for
-these checks has no PDF viewer at all — it offers to download a PDF rather
-than display one — so the frame paints empty there. On Chrome, Safari or
-Firefox it will show the native viewer. Worth a look on your own machine.
+which renders the browser's own viewer. Confirmed here: the dialog opens,
+locks the page, points `<object data>` and "Download résumé" at the right
+file, and the browser fetches it (200, `application/pdf`). The embedded
+viewer itself could not be seen in the preview browser used for these checks
+— it has no PDF renderer at all and offers to download a PDF rather than
+display one, so the frame paints empty there. **The owner confirmed on
+2026-11-27 that it renders correctly in a real browser.**
 
 Nothing is lost if a visitor's browser cannot embed it either: the `<object>`
 carries an "Open PDF" link as its fallback, and the dialog's bar always has
