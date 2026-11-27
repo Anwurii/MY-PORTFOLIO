@@ -29,23 +29,23 @@ export default function Image() {
           {site.role.toUpperCase()}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontSize: 120, lineHeight: 1, letterSpacing: '-0.04em' }}>
-            {`i’m ${site.name.toLowerCase()}`}
+          <div style={{ display: 'flex', fontSize: 108, lineHeight: 1, letterSpacing: '-0.03em', fontWeight: 700 }}>
+            {site.hero.headline.first}
           </div>
           <div
             style={{
               display: 'flex',
-              fontSize: 110,
-              lineHeight: 1.1,
-              letterSpacing: '-0.04em',
-              color: '#999999',
+              fontSize: 138,
+              lineHeight: 1.05,
+              letterSpacing: '-0.03em',
+              fontWeight: 700,
             }}
           >
-            and i make ideas work
+            {site.hero.headline.second}
           </div>
         </div>
-        <div style={{ display: 'flex', fontSize: 28, color: '#b9b7b5' }}>
-          {site.hero.experience.replace('\n', ' ')}
+        <div style={{ display: 'flex', fontSize: 26, lineHeight: 1.4, color: '#b9b7b5' }}>
+          {site.meta.description}
         </div>
       </div>
     ),

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
+import Image from 'next/image'
 import { Menu, X } from 'lucide-react'
 import { site } from '../../data/site'
 import { useTheme } from '../../hooks/useTheme'
@@ -8,11 +9,17 @@ import { ComposeIcon, SunIcon, MoonIcon } from './NavIcons'
 import './Nav.css'
 
 /**
- * Compact centred navigation, measured from the reference at the 1512px
- * design frame: a 683.4 × 76.4 pill, 3px border, 20px radius, 31px from the
- * top, with a 45px monogram tile and an 80.1 × 39.3 icon group inset 15.9px
- * from each end. It keeps those pixel dimensions above 1512px rather than
- * growing with the viewport.
+ * Compact centred navigation, measured from
+ * design-reference/hero-reference-v2.webp at the 1512px design frame: a
+ * 651.7 × 76.4 pill with a 3.8px border and a 20px radius, 62.7 from the
+ * top, holding a 45px portrait avatar inset 15.9 from the left, the three
+ * links, and a 116.4 × 45 "Write me" button inset 15.9 from the right. It
+ * keeps those pixel dimensions above 1512px rather than growing.
+ *
+ * The theme control is the one thing here that the reference does not show.
+ * It is kept — the site has a working light theme and this is its only
+ * switch — as a bare icon in the gap the design leaves between the links
+ * and the button.
  */
 export function Nav() {
   const [open, setOpen] = useState(false)
@@ -42,8 +49,15 @@ export function Nav() {
   return (
     <header className="nav" role="banner">
       <nav className="nav__bar" aria-label="Primary">
-        <a className="nav__monogram" href="#top" aria-label={`${site.name} — back to top`}>
-          {site.monogram}
+        <a className="nav__avatar" href="#top" aria-label={`${site.name} — back to top`}>
+          <Image
+            src={site.images.portraitHero}
+            alt=""
+            width={270}
+            height={360}
+            sizes="45px"
+            priority
+          />
         </a>
 
         <ul className="nav__links">
@@ -63,22 +77,14 @@ export function Nav() {
           )}
         </ul>
 
-        <div className="nav__icons">
-          {mailto ? (
-            <a className="nav__icon" href={mailto} aria-label={`Email ${site.name}`}>
-              <ComposeIcon />
-            </a>
-          ) : (
-            <span className="nav__icon nav__icon--off" aria-hidden="true"><ComposeIcon /></span>
-          )}
-          <span className="nav__icon-divider" aria-hidden="true" />
+        <div className="nav__actions">
           {/* Both marks are rendered and CSS shows the one matching
               <html data-theme>. The attribute is set before first paint, so
               the correct icon is painted immediately without this depending
               on React state — which would not match the server's HTML. */}
           <button
             type="button"
-            className="nav__icon nav__icon--theme"
+            className="nav__theme"
             onClick={toggle}
             aria-pressed={theme === 'light'}
             aria-label="Light theme"
@@ -86,6 +92,18 @@ export function Nav() {
             <span className="nav__theme-mark nav__theme-mark--sun"><SunIcon /></span>
             <span className="nav__theme-mark nav__theme-mark--moon"><MoonIcon /></span>
           </button>
+
+          {mailto ? (
+            <a className="nav__write" href={mailto}>
+              <ComposeIcon />
+              <span>{site.navCta}</span>
+            </a>
+          ) : (
+            <span className="nav__write nav__write--off" aria-disabled="true">
+              <ComposeIcon />
+              <span>{site.navCta}</span>
+            </span>
+          )}
         </div>
 
         <button
@@ -124,7 +142,7 @@ export function Nav() {
         <div className="nav__panel-actions">
           {mailto && (
             <a className="nav__panel-link nav__panel-link--row" href={mailto}>
-              <span>Email me</span>
+              <span>{site.navCta}</span>
               <span className="nav__panel-icon" aria-hidden="true"><ComposeIcon /></span>
             </a>
           )}

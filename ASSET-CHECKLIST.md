@@ -11,6 +11,47 @@ Status after the navigation + hero correction pass.
 | **Nav icons** | Confirmed: left opens a new mail message, right toggles light/dark. Both built. |
 | **Design frame** | Established as **1512px** — see below. |
 
+## The rebuilt hero and navigation (second design)
+
+Built from `design-reference/hero-reference-v2.webp` (2000 × 1240 for the same
+1512px frame, so image px ÷ 1.32275 = CSS px) with the supplied screen
+recording as the animation reference for the project highlight.
+
+**Things you should look at and correct if I guessed wrong:**
+
+| | What | Why it needs you |
+|---|---|---|
+| 1 | **Which mark belongs to which company** | Two of the four uploads were unlabelled. Green lightning → **Senta** (it is the one in the design itself) and blue "R" → **Remotah** are certain. The orange notched square I read as a **K** and assigned to **Kariiya**; the white asterisk went to **Jobtech Alliance**. If those two are swapped, swap the `logo` paths in `site.hero.highlights`. |
+| 2 | **"Kariya" vs "Kariiya"** | The approved highlight copy says "At Kariya". The Behance project, Selected Work and Selected experience all say **Kariiya**, so the hero says Kariiya too rather than contradicting the rest of the page. Say the word and it changes. |
+| 3 | **The headline is ~3% smaller than the export** | You specified 140px / 180px at −4px and I treated that as the source of truth. Measured, the artwork actually renders at about **144px / 184px**: "HEY, I’M" is 520.1px wide in the export and 506.1px here, "ANWURII" 778.7px against 760.8px. Positions and baselines match exactly; only the glyph widths differ. Bump `--fs-hero-1` / `--fs-hero-2` in `tokens.css` to 144 / 184 if you want the export's size instead. |
+| 4 | **The theme switch is not in your design** | Your nav is avatar · About · Projects · Resume · Write me, and nothing else. The light theme has no other switch anywhere on the site, so I kept it as a bare sun/moon mark in the empty space the design leaves between Resume and the button. Remove `.nav__theme` from `Nav.tsx` and the light theme becomes unreachable — your call. |
+| 5 | **A second portrait is now in the repo** | The photograph in the new design is the blue-wall one you uploaded with this brief, not the studio portrait already in the project. It is installed as `public/images/portrait-hero.jpg` and used **only** by the hero and the nav avatar; the footer, the closing panel and the schema.org `Person` still use `public/images/portrait.jpg`, because those sections were approved and are out of scope here. Two different photographs of you now appear on one page. |
+| 6 | **Which words are white** | "Company names and key outcomes are white; connecting text is muted gray" needed a decision about where the outcome starts in each sentence. No wording was added or changed — only the span that carries the emphasis: *68% to 41%*, *clear user journeys and detailed designs*, *find work, manage contracts, and get paid*, *reusable components for future pages*. |
+
+**Measured against the export** (CSS px at the 1512 frame; built value in brackets
+where it differs):
+
+| | Reference | Built |
+|---|---|---|
+| nav pill | 651.7 × 76.4 at y 62.7, 3.8px border, 20px radius | exact |
+| nav avatar | 45 × 45, 10px radius, inset 15.9 | exact |
+| "Write me" | 116.4 × 45, 12px radius, inset 15.9 | exact |
+| "About" ink left | 600.3 | 599.0 |
+| "HEY, I’M" ink left / baseline | 409.8 / 351.6 | 409.8 / 351.6 |
+| portrait | 151.2 × 189.0 at (960.9, 201.9), 4px radius | exact |
+| "ANWURII" ink left / baseline | 555.6 / 561.0 | 555.6 / 560.9 |
+| highlight | centred, 30px, single-line baseline 653.2 | centred, 30px, two-line block centred on 641 |
+| introduction | 30px on a 48 pitch, column from x 64.3 | 30px / 48, column widened 846 → 1000 so the longer approved copy still sets three lines |
+| PUT ME TO WORK | 252.1 × 63.2 at (1196.7, 770.4), 4px radius | 252.1 × 63.2 at (1195.9, 769.6) |
+
+**From the recording** (1192 × 116, 29.7s — a crop of the highlight line only):
+the line changes every **4.0s** and the swap runs about **0.30s**, the outgoing
+sentence leaving upward under a blur while the incoming one arrives from below a
+beat later. Built as 4000ms / 300ms with a 90ms delay on the arriving line. The
+whole sentence changes as one group. All four entries occupy the same CSS grid
+cell, so the block is already as tall as the longest at every width — measured
+constant at 82px (1512) and 71px (390) right through a full cycle.
+
 ## Still missing
 
 | # | What | Needed for | Current state |

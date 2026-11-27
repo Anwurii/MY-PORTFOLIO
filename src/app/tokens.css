@@ -46,37 +46,43 @@
    */
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
 
-  /* desktop values, per spec, confirmed against the reference */
-  --fs-hero:    130;            /* × --u */
+  /* ---- hero type ----
+   * 140 / 180 at -4px are the supplied Figma values and are treated as the
+   * source of truth. Measured against hero-reference-v2.webp the exported
+   * artwork renders ~3% larger (≈144 / ≈184); the supplied numbers win.
+   * Everything else here is derived from that export at the 1512 frame.
+   */
+  --fs-hero-1:  140;            /* HEY, I’M */
+  --fs-hero-2:  180;            /* ANWURII  */
   --ls-hero:    -4;
-  --lh-hero:    208;            /* measured baseline pitch */
+  --lh-hero:    209.4;          /* measured baseline pitch */
 
-  --fs-support: 28;
-  /* -1.4px reproduces all four measured paragraph line widths to within 1px
-     at 28px Helvetica Neue. See ASSET-CHECKLIST.md re: the specified "-2". */
-  --ls-support: -1.4;
-  --ls-note:    -0.56;          /* the note measures looser than the body */
-  --lh-support: 40;
-  --lh-note:    35;             /* and is set on a tighter leading */
-  --copy-w:     434;            /* forces the reference's line breaks */
+  --fs-hl:      30;             /* the rotating project highlight */
+
+  --fs-lead:    30;             /* the hero introduction */
+  --ls-lead:    -0.02em;
+  --lh-lead:    48;
+  --lead-w:     1000;            /* measured column width */
 
   --fs-btn:     16;
   --ls-btn:     0.35;           /* reference button text measures 141.5px */
 
-  --fs-nav:     18;
+  --fs-nav:     18;             /* "Projects" measures 65.0px at 18px */
 
   /* ---- nav geometry (CSS px at the 1512 frame) ---- */
-  --nav-w:      683.4;
+  --nav-w:      651.7;
   --nav-h:      76.4;
-  --nav-top:    31;
-  --nav-border: 3;
+  --nav-top:    62.7;
+  --nav-border: 3.8;
   --nav-radius: 20;
-  --nav-inset:  15.9;           /* monogram / icon group inset from the edge */
-  --mono-size:  45;
-  --mono-radius: 14;
-  --icons-w:    80.1;
-  --icons-h:    39.3;
-  --icons-radius: 12;
+  --nav-inset:  15.9;           /* avatar / button inset from the pill edge */
+  --avatar-size:   45;
+  --avatar-radius: 10;
+  --nav-btn-w:     116.4;       /* the "Write me" button */
+  --nav-btn-h:     45;
+  --nav-btn-radius: 12;
+  --nav-links-x:   168;         /* links from the pill's outer left edge */
+  --nav-link-gap:  31;
 
   /* ---- shape ---- */
   --r-tile:   10;

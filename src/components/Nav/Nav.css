@@ -28,64 +28,77 @@
   color: var(--c-fg);
 }
 
-.nav__monogram {
-  display: grid;
-  place-items: center;
+/* ---- the portrait avatar, 45 × 45 with a 10px radius ---- */
+.nav__avatar {
+  display: block;
   flex: 0 0 auto;
-  width: calc(var(--mono-size) * var(--nu));
-  height: calc(var(--mono-size) * var(--nu));
-  border-radius: calc(var(--mono-radius) * var(--nu));
-  background: var(--c-surface);
-  font-size: calc(16 * var(--nu));
-  font-weight: 500;
-  letter-spacing: calc(1 * var(--nu));
-  transition: background-color var(--dur-fast) var(--ease-out);
+  width: calc(var(--avatar-size) * var(--nu));
+  height: calc(var(--avatar-size) * var(--nu));
+  overflow: hidden;
+  border-radius: calc(var(--avatar-radius) * var(--nu));
+  background: var(--c-surface-2);
 }
-.nav__monogram:hover {
-  background: color-mix(in srgb, var(--c-surface) 78%, var(--c-fg));
+.nav__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
 }
+.nav__avatar:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
 
+/*
+ * The links sit where the reference puts them — "About" starts 168 in from
+ * the pill's outer left — rather than being centred in whatever space is
+ * left, which would move them as the right-hand group changes width.
+ */
 .nav__links {
   display: flex;
   flex: 1 1 auto;
-  justify-content: center;
   align-items: center;
-  gap: calc(46 * var(--nu));
-  padding-left: calc(15.6 * var(--nu));  /* lands "About" at its measured x */
+  justify-content: flex-start;
+  margin-left: calc(107 * var(--nu));
+  gap: calc(var(--nav-link-gap) * var(--nu));
 }
 
 .nav__link {
   display: inline-block;
   font-size: calc(var(--fs-nav) * var(--nu));
   line-height: 1.2;
-  color: var(--c-nav-link);
-  transition: color var(--dur-fast) var(--ease-out);
+  color: var(--c-fg);
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 a.nav__link:hover,
-a.nav__link:focus-visible { color: var(--c-fg); }
+a.nav__link:focus-visible { opacity: 0.7; }
 /* Resume has no file yet, so it is not a link — same colour, no hover. */
-.nav__link--off { cursor: default; }
+.nav__link--off { cursor: default; opacity: 0.55; }
 
-/* ---- right-hand icon group: 80.1 × 39.3 with a hairline divider ---- */
-.nav__icons {
+/* ---- right-hand group: the theme mark, then "Write me" ---- */
+.nav__actions {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  width: calc(var(--icons-w) * var(--nu));
-  height: calc(var(--icons-h) * var(--nu));
-  border-radius: calc(var(--icons-radius) * var(--nu));
-  background: var(--c-surface);
-  overflow: hidden;
+  gap: calc(10 * var(--nu));
 }
-.nav__icon {
+
+/*
+ * Not in the reference. Kept because it is the only switch for the light
+ * theme, and deliberately bare — no tile — so it reads as a mark rather
+ * than a second button beside the real one.
+ */
+.nav__theme {
   display: grid;
   place-items: center;
-  flex: 1 1 0;
-  height: 100%;
+  width: calc(34 * var(--nu));
+  height: calc(34 * var(--nu));
+  border-radius: calc(10 * var(--nu));
+  background: transparent;
   color: var(--c-fg);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
-.nav__icon svg { width: calc(17 * var(--nu)); height: calc(17 * var(--nu)); }
+.nav__theme:hover { background: var(--c-surface); }
+.nav__theme:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.nav__theme svg { width: calc(18 * var(--nu)); height: calc(18 * var(--nu)); }
 
 /* The theme control shows one mark per theme, chosen by CSS rather than by
    React state, so it is correct on the very first paint. */
@@ -93,15 +106,29 @@ a.nav__link:focus-visible { color: var(--c-fg); }
 .nav__theme-mark--sun { display: grid; place-items: center; }
 :root[data-theme='light'] .nav__theme-mark--sun { display: none; }
 :root[data-theme='light'] .nav__theme-mark--moon { display: grid; place-items: center; }
-.nav__icon:hover { background: color-mix(in srgb, var(--c-surface) 72%, var(--c-fg)); }
-.nav__icon--off { opacity: 0.4; }
-.nav__icon-divider {
+
+.nav__write {
+  display: inline-flex;
   flex: 0 0 auto;
-  width: 1px;
-  height: 100%;
-  background: color-mix(in srgb, var(--c-surface) 55%, var(--c-fg));
-  opacity: 0.35;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--nu));
+  width: calc(var(--nav-btn-w) * var(--nu));
+  height: calc(var(--nav-btn-h) * var(--nu));
+  border-radius: calc(var(--nav-btn-radius) * var(--nu));
+  background: var(--c-surface);
+  color: var(--c-fg);
+  font-size: calc(17 * var(--nu));
+  line-height: 1.2;
+  letter-spacing: calc(-0.2 * var(--nu));
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
+.nav__write:hover { background: color-mix(in srgb, var(--c-surface) 72%, var(--c-fg)); }
+.nav__write:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+.nav__write svg { width: calc(18 * var(--nu)); height: calc(18 * var(--nu)); }
+.nav__write--off { opacity: 0.45; cursor: not-allowed; }
 
 /* ---- compact bar ---- */
 .nav__toggle {
@@ -157,9 +184,9 @@ a.nav__link:focus-visible { color: var(--c-fg); }
     padding-inline: 10px;
     justify-content: space-between;
   }
-  .nav__links, .nav__icons { display: none; }
+  .nav__links, .nav__actions { display: none; }
   .nav__toggle { display: grid; }
-  .nav__monogram { width: 40px; height: 40px; font-size: 14px; border-radius: 12px; }
+  .nav__avatar { width: 40px; height: 40px; border-radius: 12px; }
 }
 
 @media (min-width: 760px) {

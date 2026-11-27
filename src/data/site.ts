@@ -59,6 +59,21 @@ export interface ExperienceEntry {
   caseStudySlug: Unconfirmed<string>
 }
 
+/** One rotating project highlight in the hero. */
+export interface Highlight {
+  id: string
+  /** Company name — white, bold, directly after the mark. */
+  company: string
+  /** The company’s own supplied mark. */
+  logo: string
+  /** Connecting text before the outcome. Muted. */
+  lead: string
+  /** The outcome the sentence lands on. White, bold. */
+  key: string
+  /** Connecting text after the outcome. Muted. */
+  tail: string
+}
+
 export interface ProcessStage {
   n: string
   title: string
@@ -107,6 +122,9 @@ export const site = {
   /** No resume file was supplied. See ASSET-CHECKLIST.md. */
   resumeUrl: null as Unconfirmed<string>,
 
+  /** The contact button in the navigation, as the design labels it. */
+  navCta: 'Write me',
+
   nav: [
     { label: 'About', href: '#intro', kind: 'anchor' },
     { label: 'Projects', href: '#work', kind: 'anchor' },
@@ -114,21 +132,68 @@ export const site = {
   ] satisfies NavLink[],
 
   hero: {
-    /** The six oversized words, in reading order. */
-    lines: [
-      { left: 'i’m', right: 'anwurii' },
-      { left: 'and i', right: 'make' },
-      { left: 'ideas', right: 'work' },
-    ],
-    eyebrow: 'an experienced\nproduct designer',
-    experience: 'with over 5 years of\nexperience',
-    leftCopy:
-      'I’ve helped businesses/individuals turn ideas into digital experiences that feels easy.',
-    toolsLabel: 'I currently work more with',
-    rightCopy:
-      'I care about how a product looks, how it works, and what happens when real people use it.',
-    cta: 'PUT ME TO WORK',
+    /**
+     * Two headline lines, exactly as the design breaks them. Sizes and
+     * tracking are the supplied Figma values — see hero.type in tokens.css.
+     */
+    headline: { first: 'HEY, I\u2019M', second: 'ANWURII' },
     portraitAlt: 'Anwurii, a product designer, looking straight at the camera',
+
+    /** Supplied with the brief and kept verbatim. */
+    intro:
+      'I\u2019m a product designer with 5+ years of experience turning complex ideas into products people can use with ease. I work with startups and growing teams, from the first idea to the final design.',
+    cta: 'PUT ME TO WORK',
+
+    /*
+     * The rotating project highlight.
+     *
+     * One entry is one complete sentence; it changes as a whole, never word
+     * by word. `lead` and `tail` are the connecting text (muted) and `key`
+     * is the outcome (white), which is only a decision about which span of
+     * the approved sentence carries the emphasis — no wording is added.
+     *
+     * The order is the one supplied with the brief. WordHabit is
+     * deliberately absent from this rotation.
+     *
+     * The marks are the owner’s own supplied files. "Kariiya" keeps the
+     * spelling used by the Behance project and by Selected work and
+     * Selected experience, rather than the brief’s shorter "Kariya".
+     */
+    highlightsLabel: 'Project highlights',
+    highlights: [
+      {
+        id: 'senta',
+        company: 'Senta',
+        logo: '/images/logos/senta.png',
+        lead: ', I redesigned onboarding across three countries, helping reduce drop-off from ',
+        key: '68% to 41%',
+        tail: '.',
+      },
+      {
+        id: 'kariiya',
+        company: 'Kariiya',
+        logo: '/images/logos/kariiya.png',
+        lead: ', I turned an AI job-search idea into ',
+        key: 'clear user journeys and detailed designs',
+        tail: ' ready for development.',
+      },
+      {
+        id: 'remotah',
+        company: 'Remotah',
+        logo: '/images/logos/remotah.png',
+        lead: ', I designed how freelancers ',
+        key: 'find work, manage contracts, and get paid',
+        tail: '.',
+      },
+      {
+        id: 'jobtech',
+        company: 'Jobtech Alliance',
+        logo: '/images/logos/jobtech-alliance.png',
+        lead: ', I redesigned the website and built ',
+        key: 'reusable components for future pages',
+        tail: '.',
+      },
+    ] satisfies Highlight[],
   },
 
   /*
@@ -416,6 +481,13 @@ export const site = {
 
   images: {
     portrait: '/images/portrait.jpg',
+    /*
+     * Supplied with the hero brief and used only by the hero and the nav
+     * avatar, which are the two places the new design shows it. The studio
+     * portrait above stays in the footer, the closing panel and the
+     * schema.org Person.
+     */
+    portraitHero: '/images/portrait-hero.jpg',
     portraitIsPlaceholder: false,
   },
 } as const

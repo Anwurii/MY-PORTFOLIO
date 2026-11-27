@@ -1,321 +1,361 @@
 /* ------------------------------------------------------------------ *
- * Hero — explicit layout on the measured 1512 × 960 design frame.
- * `--x` / `--y` on a block are its measured CSS position at that frame.
- * `--hs` scales the whole composition below 1512px.
+ * Hero.
+ *
+ * Measured from design-reference/hero-reference-v2.webp (2000 × 1240 for a
+ * 1512 CSS frame, so image px ÷ 1.32275 = CSS px). Every number below is
+ * CSS px at that frame, written as calc(<n> * var(--u)).
+ *
+ *   nav pill      651.7 × 76.4 at y 62.7            (Nav.css)
+ *   "HEY, I’M"    ink from x 409.8, cap top 247.2, baseline 351.6
+ *   portrait      151.2 × 189.0 at (960.9, 201.9), 4px radius
+ *   "ANWURII"     ink from x 555.6, cap top 427.1, baseline 561.0
+ *   highlight     centred, baseline 653.2
+ *   introduction  x 64.3, three lines on a 48.4 pitch
+ *   PUT ME TO WORK  252.1 × 63.2 at (1196.7, 770.4), 4px radius
+ *   canvas        1512 × 937.5
+ *
+ * The two headline sizes are the supplied Figma values (140 / 180 at -4px,
+ * i.e. -0.0286em and -0.0222em). The export itself renders about 3% larger;
+ * the supplied numbers win.
  * ------------------------------------------------------------------ */
-
-/*
- * The nav has a scale floor (--nu) while the canvas scales freely (--u), so
- * below roughly 1300px the nav would overlap the first headline row. This
- * adds exactly the clearance needed and resolves to 0 at the design width.
- *   107.4 = nav top (31) + nav height (76.4)
- *   139.9 = ink top of the first headline row
- */
 .hero {
   position: relative;
   isolation: isolate;
-  overflow: clip;
-  padding-top: max(0px, calc(107.4 * var(--nu) + 24px - 139.9 * var(--u)));
 }
 
 .hero__canvas {
   position: relative;
+  display: block;
   width: calc(1512 * var(--u));
-  height: calc(960 * var(--u));
+  height: calc(937.5 * var(--u));
   margin-inline: auto;
 }
 
-/* every positioned block shares this */
-.hero__block,
-.hero__words,
-.hero__portrait,
-.hero__rule {
+/* ---- headline ------------------------------------------------------ */
+
+.hero__head {
   position: absolute;
-  left: calc(var(--x, 0) * var(--u));
-  top: calc(var(--y, 0) * var(--u));
-}
-
-/* ---- hairlines: x-height and baseline of each headline line ---- */
-.hero__rule {
-  left: 50%;
-  translate: -50% 0;
-  width: 100vw;
-  height: 1px;
-  background: var(--c-rule);
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* ---- the six words ---- */
-.hero__words {
-  left: 0;
-  top: calc(78.5 * var(--u));   /* line-box top of the first line */
-  width: 100%;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.hero__word {
-  display: block;
-  margin-left: calc(var(--x) * var(--u));
-  font-size: calc(var(--fs-hero) * var(--u));
-  line-height: calc(var(--lh-hero) * var(--u));
-  letter-spacing: calc(var(--ls-hero) * var(--u));
-  font-weight: 400;
+  left: calc(400.1 * var(--u));
+  top: calc(228.1 * var(--u));
+  margin: 0;
+  font-weight: 700;
+  line-height: 1;
   color: var(--c-fg);
-  white-space: pre;
 }
 
 /*
- * The reveal wrapper. `--word-clip` is how far above the line box's bottom
- * edge the word is clipped: 52 puts the cut ~4px below the baseline, i.e.
- * just under the baseline hairline, so the word rises out from behind it.
- * It stays a few px clear of the round letters' overshoot, and none of the
- * six words has a descender, so nothing is clipped at rest.
+ * Each line is its own clip box and the ink rises out of it. The box is
+ * padded — generously at the top and sides so the glow on ANWURII is never
+ * shaved, and just enough at the bottom to clear the comma in "HEY," — and
+ * the padding is cancelled by equal negative margins so none of it moves
+ * the layout. Settled letters are therefore never clipped; only the travel
+ * below the box is.
  */
+.hero__line {
+  display: block;
+  overflow: hidden;
+  padding: var(--pad-t) var(--pad-x) var(--pad-b);
+  margin: calc(-1 * var(--pad-t)) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-b));
+}
+
 .hero__ink {
-  display: inline-block;
-  white-space: pre;
+  display: block;
+  white-space: nowrap;
 }
 
-/* the measured gap between "and" and "i" on the second line */
-.hero__gap {
-  display: inline-block;
-  width: calc(97 * var(--u));
+.hero__line--1 {
+  --pad-t: calc(44 * var(--u));
+  --pad-x: calc(44 * var(--u));
+  --pad-b: calc(10 * var(--u));
+  font-size: calc(var(--fs-hero-1) * var(--u));
+  letter-spacing: -0.0286em;          /* -4px at 140 */
 }
 
-/* ---- small text ---- */
-.hero__block { z-index: 3; }
-
-.hero__eyebrow p,
-.hero__note p,
-.hero__copy p,
-.hero__tools p {
-  font-size: calc(var(--fs-support) * var(--u));
-  line-height: calc(var(--lh-support) * var(--u));
-  letter-spacing: calc(var(--ls-support) * var(--u));
-  color: var(--c-fg-muted);
+/*
+ * The second line carries the soft halo the reference puts behind it, and
+ * sits 34.65 below the first (a 209.4 baseline pitch) and 148 in from it.
+ */
+.hero__line--2 {
+  --pad-t: calc(58 * var(--u));
+  --pad-x: calc(58 * var(--u));
+  --pad-b: calc(12 * var(--u));
+  font-size: calc(var(--fs-hero-2) * var(--u));
+  letter-spacing: -0.0222em;          /* -4px at 180 */
+  margin-top: calc(24.35 * var(--u) - var(--pad-t));
+  margin-left: calc(156.6 * var(--u) - var(--pad-x));
+  text-shadow: 0 calc(6 * var(--u)) calc(30 * var(--u)) rgba(255, 255, 255, 0.4);
 }
 
-/* The eyebrow and the experience note share a tighter setting than the body. */
-.hero__eyebrow p,
-.hero__note p {
-  line-height: calc(var(--lh-note) * var(--u));
-  letter-spacing: calc(var(--ls-note) * var(--u));
-}
-.hero__eyebrow p { white-space: pre-line; }
-.hero__note  p {
-  white-space: pre-line;
-  line-height: calc(var(--lh-note) * var(--u));
-  letter-spacing: calc(var(--ls-note) * var(--u));
+:root[data-theme='light'] .hero__line--2 {
+  text-shadow: 0 calc(6 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, 0.22);
 }
 
-.hero__copy { width: calc(var(--copy-w) * var(--u)); }
+/* ---- portrait ------------------------------------------------------ */
 
-.hero__tools p { display: flex; align-items: center; gap: calc(12 * var(--u)); }
+.hero__portrait {
+  position: absolute;
+  left: calc(960.9 * var(--u));
+  top: calc(201.9 * var(--u));
+  width: calc(151.2 * var(--u));
+  height: calc(189 * var(--u));
+  overflow: hidden;
+  border-radius: calc(4 * var(--u));
+  background: var(--c-surface-2);
+}
 
-/* Fanned tool cards: the group measures ≈98 × 38 and ends at x 424. */
-.toolstack { display: inline-flex; align-items: center; padding-right: calc(11.3 * var(--u)); }
-.toolstack__card {
-  position: relative;
+.hero__portrait-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+
+/* ---- the rotating project highlight -------------------------------- */
+
+.hero__hl {
+  position: absolute;
+  left: calc(64 * var(--u));
+  right: calc(64 * var(--u));
+  top: calc(600 * var(--u));
   display: grid;
   place-items: center;
-  width: calc(33 * var(--u));
-  height: calc(38 * var(--u));
-  margin-right: calc(-11.3 * var(--u));
-  border-radius: calc(7 * var(--u));
-  background: #121212;
-  border: calc(2.5 * var(--u)) solid #ffffff;
-  rotate: -9deg;
+  text-align: center;
 }
-.toolstack__card:nth-child(2) { rotate: -3deg; }
-.toolstack__card:nth-child(3) { rotate: 3deg; }
-.toolstack__card:nth-child(4) { rotate: 9deg; }
-.toolstack__card svg { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }
 
-/* ---- portrait ---- */
-.hero__portrait { z-index: 4; }
 /*
- * 10px frame. box-sizing: border-box keeps the outer box at the measured
- * 546 × 713, and the image is sized in percentages of the content box so the
- * crop and framing survive the border eating 10px off each edge.
+ * Every entry occupies the same grid cell, so the box is already as tall as
+ * the longest sentence at any width. Nothing is measured, and a shorter
+ * entry never collapses the line.
  */
-.hero__portrait-inner {
-  box-sizing: border-box;
-  width: calc(546 * var(--u));
-  height: calc(713 * var(--u));
-  background: var(--c-surface-2);
-  border: max(6px, calc(10 * var(--u))) solid #1f1e1e;
-  border-radius: calc(var(--r-frame) * var(--u));
-  overflow: hidden;
+.hero__hl-stack {
+  display: grid;
+  width: 100%;
+  max-width: calc(1180 * var(--u));
+  margin-inline: auto;
 }
+
+.hero__hl-item {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: calc(var(--fs-hl) * var(--u));
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  opacity: 0;
+}
+.hero__hl-item.is-on { opacity: 1; }
+
+/* "At <mark> Company" is one unbreakable group, so the mark never strands */
+.hero__hl-lead { white-space: nowrap; }
+
+.hero__hl-mute { color: var(--c-fg-muted); }
+.hero__hl-co,
+.hero__hl-key {
+  color: var(--c-fg);
+  font-weight: 700;
+}
+
+.hero__hl-logo {
+  display: inline-block;
+  width: auto;
+  height: 0.96em;
+  max-width: 1.2em;
+  object-fit: contain;
+  vertical-align: -0.1em;
+  margin-inline: 0.2em 0.33em;
+}
+
+/* ---- introduction and call to action ------------------------------- */
+
+.hero__foot {
+  position: absolute;
+  left: calc(64 * var(--u));
+  right: calc(64 * var(--u));
+  bottom: calc(64.3 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(64 * var(--u));
+}
+
+.hero__lead {
+  margin: 0;
+  max-width: calc(var(--lead-w) * var(--u));
+  font-size: calc(var(--fs-lead) * var(--u));
+  line-height: calc(var(--lh-lead) * var(--u));
+  letter-spacing: var(--ls-lead);
+  color: var(--c-fg);
+}
+
 /*
- * The reference does not use a plain `cover` crop: the photo is drawn at
- * 597.6 × 896.5 (≈9% past cover) and pulled 24.7 to the left, anchored at the
- * frame top. Fitted by correlating the reference against the supplied file.
+ * PUT ME TO WORK. Its own box rather than the site's .u-btn, because the
+ * reference gives the hero a wider, squarer button than the one further
+ * down the page.
  */
-.hero__portrait-img {
-  width: 109.4505%;           /* 597.6 / 546 of the content box */
-  max-width: none;            /* overrides the global img { max-width: 100% } */
-  height: auto;
-  margin-left: -4.5238%;      /* -24.7 / 546 */
+.hero__cta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(252.1 * var(--u));
+  height: calc(63.2 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: var(--c-fg);
+  color: var(--c-bg);
+  font-size: calc(var(--fs-btn) * var(--u));
+  letter-spacing: calc(var(--ls-btn) * var(--u));
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
 }
+.hero__cta:hover { transform: translateY(-2px); opacity: 0.88; }
+.hero__cta:active { transform: translateY(0); }
+.hero__cta:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; }
+.hero__cta--off { opacity: 0.45; cursor: not-allowed; }
 
-.hero__cta { z-index: 3; }
-.u-btn--off { opacity: 0.45; cursor: default; }
-
-.hero__floor { z-index: 0; }
-
-/* ------------------------------------------------------------------ *
- * Entrance — plays once on load, transforms and opacity only, so
- * nothing in the layout moves. Everything lives inside the
- * no-preference query: with reduced motion requested there is no
- * animation and no clipping, and the hero renders at its final state.
+/* ---- motion -------------------------------------------------------- *
+ * The entrance plays once on load and is held at its first frame while the
+ * opening intro is on screen, so the two sequences never overlap.
+ *
+ * Every animation fills `backwards`, never `both`: before its delay the
+ * element shows the opening frame, and after it the element carries no
+ * animated style at all. If animations never run — no support, a stalled
+ * frame loop — the hero is simply there, which is the failure worth having.
  * ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
-
-  /* The six words rise out from behind their baseline hairline. */
-  .hero__word {
-    --word-clip: calc(52 * var(--u));
-    clip-path: inset(0 0 var(--word-clip) 0);
-  }
   .hero__ink {
-    animation: hero-word-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: var(--d, 0ms);
-    will-change: transform;
+    animation: hero-rise 820ms var(--ease-out) var(--d, 0ms) backwards;
+  }
+  .hero__line--2 .hero__ink { --d: 100ms; }
+
+  .hero__portrait {
+    animation: hero-portrait 640ms var(--ease-out) 320ms backwards;
   }
 
-  /* Supporting text slides in from its own side of the composition. */
-  .hero__in--left,
-  .hero__in--right {
-    animation-duration: 700ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    animation-fill-mode: both;
-    animation-delay: var(--d, 0ms);
-    will-change: transform, opacity;
-  }
-  .hero__in--left  { animation-name: hero-in-left; }
-  .hero__in--right { animation-name: hero-in-right; }
+  .hero__hl   { animation: hero-up 620ms var(--ease-out) 520ms backwards; }
+  .hero__lead { animation: hero-up 620ms var(--ease-out) 600ms backwards; }
+  .hero__cta  { animation: hero-up 620ms var(--ease-out) 680ms backwards; }
 
-  .hero__in--fade {
-    animation: hero-fade 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: var(--d, 0ms);
+  .intro-active .hero__ink,
+  .intro-active .hero__portrait,
+  .intro-active .hero__hl,
+  .intro-active .hero__lead,
+  .intro-active .hero__cta {
+    animation-play-state: paused;
   }
 
   /*
-   * On mobile the line box hugs the type (line-height 1.02), so clip at its
-   * bottom edge. The padding/negative-margin pair widens the clip box upward
-   * without moving anything, so a tall glyph can never catch the top edge.
+   * The swap, timed off the recording: ~300ms, the outgoing line leaving
+   * upward under a blur while the incoming one arrives from below a beat
+   * later. The whole sentence moves as one.
    */
-  @media (max-width: 759px) {
-    .hero__word {
-      --word-clip: 0px;
-      padding-top: 0.14em;
-      margin-top: -0.14em;
-    }
+  .hero__hl-item {
+    transform: translateY(16px);
+    filter: blur(10px);
+    transition:
+      opacity 300ms var(--ease-out),
+      transform 300ms var(--ease-out),
+      filter 300ms var(--ease-out);
+  }
+  .hero__hl-item.is-on {
+    transform: none;
+    filter: blur(0);
+    transition-delay: 90ms;
+  }
+  .hero__hl-item.is-out {
+    transform: translateY(-16px);
+    filter: blur(10px);
+    transition-delay: 0ms;
   }
 }
 
-@keyframes hero-word-rise {
-  from { transform: translateY(105%); }
-  to   { transform: translateY(0); }
+@keyframes hero-rise {
+  from { transform: translateY(120%); }
 }
-@keyframes hero-in-left {
-  from { transform: translateX(calc(-40 * var(--u))); opacity: 0; }
-  to   { transform: translateX(0); opacity: 1; }
+@keyframes hero-portrait {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
 }
-@keyframes hero-in-right {
-  from { transform: translateX(calc(40 * var(--u))); opacity: 0; }
-  to   { transform: translateX(0); opacity: 1; }
-}
-@keyframes hero-fade {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+@keyframes hero-up {
+  from { opacity: 0; transform: translateY(14px); }
 }
 
-/* ------------------------------------------------------------------ *
- * Mobile: the canvas is dropped for a stacked flow layout.
- * ------------------------------------------------------------------ */
+/* ---- phone: the canvas gives way to a stack ------------------------ */
+
 @media (max-width: 759px) {
-  .hero {
-    padding: 124px 20px 56px;
-  }
   .hero__canvas {
-    position: static;
-    width: auto;
-    height: auto;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    width: auto;
+    height: auto;
+    padding: 124px 20px 56px;
   }
-  .hero__block,
-  .hero__words,
+
   .hero__portrait {
     position: static;
-    left: auto;
-    top: auto;
+    order: -1;
+    width: 104px;
+    height: 130px;
+    margin-bottom: 20px;
   }
-  .hero__rule { display: none; }
 
-  /* Drop the two columns so the six words interleave back into the
-     sentence: i'm / anwurii / and i / make / ideas / work. */
-  .hero__words { display: contents; }
-  .hero__words--left  .hero__word:nth-child(1) { order: 2; }
-  .hero__words--right .hero__word:nth-child(1) { order: 3; }
-  .hero__words--left  .hero__word:nth-child(2) { order: 4; }
-  .hero__words--right .hero__word:nth-child(2) { order: 5; }
-  .hero__words--left  .hero__word:nth-child(3) { order: 6; }
-  .hero__words--right .hero__word:nth-child(3) { order: 7; }
-  .hero__word {
-    margin-left: 0;
-    font-size: clamp(2.6rem, 13.5vw, 4rem);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
+  .hero__head {
+    position: static;
+    width: 100%;
   }
-  .hero__gap { width: 0.4em; }
+  .hero__line--1 {
+    --pad-t: 16px;
+    --pad-x: 16px;
+    --pad-b: 4px;
+    font-size: 53px;
+  }
+  .hero__line--2 {
+    --pad-t: 20px;
+    --pad-x: 20px;
+    --pad-b: 5px;
+    font-size: 68px;
+    margin-top: calc(6px - var(--pad-t));
+    margin-left: calc(0px - var(--pad-x));
+    text-shadow: 0 3px 16px rgba(255, 255, 255, 0.34);
+  }
 
-  .hero__eyebrow { order: 1; margin-bottom: 14px; }
-  .hero__note    { order: 8;  margin-top: 18px; }
-  .hero__portrait { order: 9; margin-top: 28px; }
-  .hero__copy--left  { order: 10; margin-top: 28px; }
-  .hero__tools       { order: 11; margin-top: 16px; }
-  .hero__copy--right { order: 12; margin-top: 24px; }
-  .hero__cta         { order: 13; margin-top: 20px; }
-
-  .hero__eyebrow p,
-  .hero__note p,
-  .hero__copy p,
-  .hero__tools p {
+  .hero__hl {
+    position: static;
+    width: 100%;
+    margin-top: 30px;
+    text-align: left;
+    place-items: start;
+  }
+  .hero__hl-stack {
+    max-width: none;
+    margin-inline: 0;
+  }
+  .hero__hl-item {
     font-size: 16px;
-    line-height: 1.5;
-    letter-spacing: -0.01em;
+    line-height: 1.45;
   }
-  .hero__copy { width: auto; }
 
-  .hero__portrait-inner { width: 100%; height: auto; aspect-ratio: 546 / 713; }
-  .hero__portrait-img { width: 109.5%; max-width: none; margin-left: -4.5%; }
-
-  .toolstack__card { width: 26px; height: 30px; margin-right: -9px; border-radius: 6px; border-width: 2px; }
-  .toolstack__card svg { width: 13px; height: 13px; }
-  .toolstack { padding-right: 9px; }
-
-  .u-btn { width: auto; min-width: 180px; height: 48px; padding-inline: 22px; font-size: 14px; }
-}
-
-/* ------------------------------------------------------------------ *
- * Held for the opening intro.
- *
- * The entrance is a CSS animation, so it would otherwise run its whole
- * course behind the overlay and be over before the visitor saw the hero.
- * `intro-active` is set on <html> before first paint and removed when the
- * intro starts opening, so the animations are paused at frame one and run
- * from the beginning at exactly the right moment. Pausing keeps every
- * `animation-delay` intact, which re-triggering would not.
- * ------------------------------------------------------------------ */
-@media (prefers-reduced-motion: no-preference) {
-  .intro-active .hero__ink,
-  .intro-active .hero__in--left,
-  .intro-active .hero__in--right,
-  .intro-active .hero__in--fade {
-    animation-play-state: paused;
+  .hero__foot {
+    position: static;
+    display: block;
+    width: 100%;
+    margin-top: 30px;
+  }
+  .hero__lead {
+    max-width: none;
+    font-size: 17px;
+    line-height: 26px;
+  }
+  .hero__cta {
+    width: 100%;
+    max-width: 280px;
+    height: 54px;
+    margin-top: 24px;
+    border-radius: 4px;
+    font-size: 14px;
+    letter-spacing: 0.3px;
   }
 }

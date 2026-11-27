@@ -1,8 +1,6 @@
-import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import { site } from '../../data/site'
-import { PerspectiveGrid } from '../PerspectiveGrid/PerspectiveGrid'
-import { ToolStack } from './ToolStack'
+import { ProjectHighlight } from './ProjectHighlight'
 import './Hero.css'
 
 const { hero, images, email } = site
@@ -10,127 +8,60 @@ const { hero, images, email } = site
 /**
  * Hero composition.
  *
- * Laid out on an explicit 1512 × 960 canvas — the design frame measured from
- * design-reference/hero-reference.png. Every block carries its measured
- * position as `--x` / `--y` (CSS px at that frame) and the whole canvas is
- * multiplied by `--u`, which is 1px at 1512 and scales down below it.
- * Below 760px the canvas is dropped for a stacked flow layout.
+ * Laid out on an explicit 1512 × 937.5 canvas — the design frame measured
+ * from design-reference/hero-reference-v2.webp (2000 × 1240, so image px ÷
+ * 1.32275 = CSS px at that frame). Every measured number is written as
+ * `calc(<n> * var(--u))` in Hero.css, which is 1px at 1512 and scales
+ * proportionally below it. Below 760px the canvas is dropped for a stacked
+ * flow layout.
  *
- * The six words are three lines of 130px type on a 208px baseline pitch, in
- * two columns. The hairlines sit at the x-height and the baseline of each
- * line, and pass behind the portrait.
+ * Two headline lines, a small portrait beside the first, one rotating
+ * project highlight, then the introduction with PUT ME TO WORK opposite it.
  *
- * Entrance is pure CSS, plays once on load, and is disabled wholesale under
- * prefers-reduced-motion — see the animation block in Hero.css.
+ * The entrance is pure CSS and plays once on load. It is held at its first
+ * frame while the opening intro is on screen — `.intro-active` on <html>
+ * pauses every animation in here — so the two sequences never overlap.
  */
-
-/**
- * Measured position on the 1512-wide design frame, plus the entrance delay,
- * as CSS custom properties.
- */
-const at = (x?: number, y?: number, delay?: number): CSSProperties =>
-  ({
-    ...(x !== undefined && { '--x': x }),
-    ...(y !== undefined && { '--y': y }),
-    ...(delay !== undefined && { '--d': `${delay}ms` }),
-  }) as CSSProperties
-
-/** y of each hairline, measured from the reference (CSS px @1512) */
-const RULES = [167.1, 230.6, 374.2, 438.5, 579.1, 647.1]
-
 export function Hero() {
   const mailto = email ? `mailto:${email}` : null
 
   return (
     <section className="hero" id="intro" aria-labelledby="hero-title">
-      <h1 id="hero-title" className="u-sr-only">
-        I’m Anwurii, and I make ideas work.
-      </h1>
-
       <div className="hero__canvas">
-        {RULES.map((y) => (
-          <span key={y} className="hero__rule" style={at(undefined, y)} aria-hidden="true" />
-        ))}
-
-        <PerspectiveGrid variant="floor" vanishY={-0.28} className="hero__floor pgrid--band-bottom" />
-
-        {/* ---------- left column: eyebrow + three words ---------- */}
-        <div className="hero__block hero__eyebrow hero__in--left" style={at(14.3, 160.6, 120)}>
-          <p>{hero.eyebrow}</p>
-        </div>
-
-        <div className="hero__words hero__words--left" aria-hidden="true">
-          <span className="hero__word" style={at(276.8, undefined, 0)}>
-            <span className="hero__ink">{hero.lines[0].left}</span>
+        <h1 id="hero-title" className="hero__head">
+          <span className="hero__line hero__line--1">
+            <span className="hero__ink">{hero.headline.first}</span>
+          </span>{' '}
+          <span className="hero__line hero__line--2">
+            <span className="hero__ink">{hero.headline.second}</span>
           </span>
-          <span className="hero__word" style={at(60.3, undefined, 100)}>
-            <span className="hero__ink">and<i className="hero__gap" />i</span>
-          </span>
-          <span className="hero__word" style={at(124.1, undefined, 200)}>
-            <span className="hero__ink">{hero.lines[2].left}</span>
-          </span>
+        </h1>
+
+        <div className="hero__portrait">
+          <Image
+            className="hero__portrait-img"
+            src={images.portraitHero}
+            alt={hero.portraitAlt}
+            width={810}
+            height={1080}
+            sizes="(max-width: 759px) 40vw, 12vw"
+            priority
+            fetchPriority="high"
+          />
         </div>
 
-        {/* ---------- right column: three words ---------- */}
-        <div className="hero__words hero__words--right" aria-hidden="true">
-          <span className="hero__word" style={at(973.6, undefined, 0)}>
-            <span className="hero__ink">{hero.lines[0].right}</span>
-          </span>
-          <span className="hero__word" style={at(1068.2, undefined, 100)}>
-            <span className="hero__ink">{hero.lines[1].right}</span>
-          </span>
-          <span className="hero__word" style={at(1081.1, undefined, 200)}>
-            <span className="hero__ink">{hero.lines[2].right}</span>
-          </span>
-        </div>
+        <ProjectHighlight />
 
-        <div className="hero__block hero__note hero__in--right" style={at(1220.4, 259.6, 220)}>
-          <p>{hero.experience}</p>
-        </div>
-
-        {/* ---------- portrait ---------- */}
-        <div className="hero__portrait hero__in--fade" style={at(471, 224.5, 180)}>
-          <div className="hero__portrait-inner">
-            <Image
-              className="hero__portrait-img"
-              src={images.portrait}
-              alt={hero.portraitAlt}
-              width={1024}
-              height={1536}
-              sizes="(max-width: 759px) 110vw, 40vw"
-              priority
-              fetchPriority="high"
-            />
-          </div>
-        </div>
-
-        {/* ---------- supporting copy ---------- */}
-        <div
-          className="hero__block hero__copy hero__copy--left hero__in--left"
-          style={at(23.1, 704.7, 320)}
-        >
-          <p>{hero.leftCopy}</p>
-        </div>
-
-        <div className="hero__block hero__tools hero__in--left" style={at(23.1, 836, 400)}>
-          <p>
-            <span>{hero.toolsLabel}</span>
-            <ToolStack />
-          </p>
-        </div>
-
-        <div
-          className="hero__block hero__copy hero__copy--right hero__in--right"
-          style={at(1049, 704.7, 320)}
-        >
-          <p>{hero.rightCopy}</p>
-        </div>
-
-        <div className="hero__block hero__cta hero__in--right" style={at(1049.3, 845.2, 400)}>
+        <div className="hero__foot">
+          <p className="hero__lead">{hero.intro}</p>
           {mailto ? (
-            <a className="u-btn" href={mailto}>{hero.cta}</a>
+            <a className="hero__cta" href={mailto}>
+              {hero.cta}
+            </a>
           ) : (
-            <span className="u-btn u-btn--off" aria-disabled="true">{hero.cta}</span>
+            <span className="hero__cta hero__cta--off" aria-disabled="true">
+              {hero.cta}
+            </span>
           )}
         </div>
       </div>

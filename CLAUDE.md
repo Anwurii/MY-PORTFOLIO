@@ -9,8 +9,10 @@ other pages until the homepage is complete and approved.
 
 Two files, both authoritative:
 
-- `design-reference/hero-reference.png` (2000 × 1250) — the nav and hero.
-  This is the detailed one; use it for anything above the ticker.
+- `design-reference/hero-reference-v2.webp` (2000 × 1240) — the current nav
+  and hero. Use it for anything above the ticker.
+  `design-reference/hero-reference.png` (2000 × 1250) is the superseded first
+  hero; it is kept only as a record.
 - `design-reference/homepage-reference.png` (727 × 2000) — the full page.
   Use it for section order and for everything below the hero.
 
@@ -132,19 +134,30 @@ emits nothing for inline content, and it does not block hydration.
 - Every section is its own component under `src/components/<Name>/`.
 - Support `prefers-reduced-motion` in anything that moves. The hero's entrance
   lives entirely inside `@media (prefers-reduced-motion: no-preference)` in
-  Hero.css, including the `clip-path` the word reveal depends on, so reduced
-  motion renders the final state with nothing clipped.
-- The six words sit in `.hero__word` (clip box) > `.hero__ink` (the thing that
-  moves). The clip is cut ~4px below the baseline so the words rise out from
-  behind the baseline hairline; the hairlines never move.
-- Below 760px the hero drops its absolute canvas for a stacked flow layout;
-  keep the six words interleaved there so the sentence still reads.
+  Hero.css, so reduced motion renders the final state with nothing clipped and
+  the project highlight stands still on its first entry.
+- The two headline lines sit in `.hero__line` (clip box) > `.hero__ink` (the
+  thing that moves). The box is padded generously at the top and sides, so the
+  halo on ANWURII and the settled letters are never shaved, and just enough at
+  the bottom to clear the comma in "HEY,"; the padding is cancelled by equal
+  negative margins, so none of it moves the layout.
+- Every hero animation fills `backwards`, never `both`: if animations never
+  run, the hero is simply there. `.intro-active` on `<html>` holds them at
+  their first frame so the opening intro and the hero entrance never overlap,
+  and `ProjectHighlight` waits for that class to clear (with a timed backstop)
+  before it starts rotating.
+- The four project highlights all occupy one CSS grid cell, which is what
+  reserves the height of the longest at every breakpoint. The visible stack is
+  `aria-hidden`; the same four sentences are rendered once as a plain list for
+  assistive technology, so the rotation never announces itself.
+- Below 760px the hero drops its absolute canvas for a stacked flow layout,
+  portrait first.
 - Never fix overflow with a global `overflow: hidden`.
 - The site is dark-first with a working light theme (`data-theme` on `<html>`,
   see `src/hooks/useTheme.ts`). Every new section must use the colour tokens,
   never a hard-coded `#000` or `#fff`, so both themes keep working.
-- Sections in reference order: Nav · Hero · Ticker · Selected Work · Quote ·
-  Before You Ask · Closing · Footer.
+- Sections in order: Nav · Hero · Ticker · Selected Work · Statement ·
+  Selected experience · How I Work · Before You Ask · Closing · Footer.
 
 ## Milestones
 
@@ -155,11 +168,16 @@ emits nothing for inline content, and it does not block hydration.
 4. ✅ Refinement pass: endless ticker, project links + case studies, FAQ
    hover, custom cursor, footer headline reveal, footer cards, real social
    links, perspective grid
-5. ⬜ Remaining: case study narrative content (blocked — see
+5. ✅ Second hero design: new nav (portrait avatar + "Write me"), two-line
+   headline, rotating project highlight — measured against
+   `design-reference/hero-reference-v2.webp`
+6. ⬜ Remaining: case study narrative content (blocked — see
    ASSET-CHECKLIST.md), deeper a11y audit
 
-Migrated from Vite to Next.js after milestone 3; rendering verified unchanged
-(all six hero words still land within 0.0px of the reference).
+Migrated from Vite to Next.js after milestone 3. The hero was rebuilt at
+milestone 5 against a second design; the first one (six interleaved words on a
+1512 × 960 canvas) is gone, and `design-reference/hero-reference.png` now only
+documents it.
 
 ## Measuring against the full-page reference
 
