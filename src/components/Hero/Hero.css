@@ -113,30 +113,36 @@
 /* ---- the rotating project highlight -------------------------------- */
 
 /*
- * The line runs the full width of the canvas, inset only by 16. It is
- * deliberately wider than the introduction below it: at 28px the longest
- * entry (Kariiya) measures 1436, so the old 1180 container is what used
- * to wrap it. 1480 of usable width leaves ~44 of slack — enough for the
- * Arial fallback, which measures a touch narrower here, not wider.
+ * A measured column, centred under the headline — not a band across the
+ * viewport. 900 is the cap, with 24 of side padding inside it.
+ *
+ * At 28px three of the four entries set on one line there (Senta 815,
+ * Kariiya 841, Remotah 862); "Jobtech Alliance" measures 1013 and takes
+ * two. The grid reserves the two-line height for all of them, so the
+ * rotation never moves anything around it.
  */
 .hero__hl {
   position: absolute;
-  left: calc(16 * var(--u));
-  right: calc(16 * var(--u));
+  left: 0;
+  right: 0;
   top: calc(600 * var(--u));
   display: grid;
   place-items: center;
+  padding-inline: calc(24 * var(--u));
   text-align: center;
 }
 
 /*
  * Every entry occupies the same grid cell, so the box is already as tall as
  * the longest sentence at any width. Nothing is measured, and a shorter
- * entry never collapses the line.
+ * entry never collapses the line. `align-items: center` is what settles a
+ * one-line entry in the middle of the two-line box rather than at its top.
  */
 .hero__hl-stack {
   display: grid;
+  align-items: center;
   width: 100%;
+  max-width: calc(var(--hl-w) * var(--u));
   margin-inline: auto;
 }
 
@@ -331,6 +337,7 @@
     position: static;
     width: 100%;
     margin-top: 30px;
+    padding-inline: 0;
     text-align: left;
     place-items: start;
   }

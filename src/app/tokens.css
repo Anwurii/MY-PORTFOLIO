@@ -60,6 +60,7 @@
 
   --fs-hl:      28;             /* the rotating project highlight */
   --lh-hl:      34;             /* ~1.214 — the supplied 28 / 34 */
+  --hl-w:       900;            /* the highlight column, inside 24 of padding */
 
   --fs-lead:    30;             /* the hero introduction */
   --ls-lead:    -0.02em;

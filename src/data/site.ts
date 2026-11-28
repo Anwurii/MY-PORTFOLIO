@@ -182,7 +182,9 @@ export const site = {
      * the approved sentence carries the emphasis — no wording is added.
      *
      * The order is the one supplied with the brief. WordHabit is
-     * deliberately absent from this rotation.
+     * deliberately absent from this rotation. The sentences are the short
+     * second set, supplied verbatim — three of the four set on one line
+     * inside the 900 container at 28px.
      *
      * The marks are the owner’s own supplied files. "Kariiya" keeps the
      * spelling used by the Behance project and by Selected work and
@@ -194,7 +196,7 @@ export const site = {
         id: 'senta',
         company: 'Senta',
         logo: '/images/logos/senta.png',
-        lead: ', I redesigned onboarding across three countries, helping reduce drop-off from ',
+        lead: ', I helped cut onboarding drop-off from ',
         key: '68% to 41%',
         tail: '.',
       },
@@ -202,24 +204,24 @@ export const site = {
         id: 'kariiya',
         company: 'Kariiya',
         logo: '/images/logos/kariiya.png',
-        lead: ', I turned an AI job-search idea into ',
-        key: 'clear user journeys and detailed designs',
-        tail: ' ready for development.',
+        lead: ', I designed an ',
+        key: 'AI job-search assistant',
+        tail: ' from scratch.',
       },
       {
         id: 'remotah',
         company: 'Remotah',
         logo: '/images/logos/remotah.png',
         lead: ', I designed how freelancers ',
-        key: 'find work, manage contracts, and get paid',
+        key: 'find work and get paid',
         tail: '.',
       },
       {
         id: 'jobtech',
         company: 'Jobtech Alliance',
         logo: '/images/logos/jobtech-alliance.png',
-        lead: ', I redesigned the website and built ',
-        key: 'reusable components for future pages',
+        lead: ', I redesigned the website and its ',
+        key: 'reusable components',
         tail: '.',
       },
     ] satisfies Highlight[],

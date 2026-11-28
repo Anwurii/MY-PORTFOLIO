@@ -40,7 +40,7 @@ where it differs):
 | "HEY, I’M" ink left / baseline | 409.8 / 351.6 | 409.8 / 351.6 |
 | portrait | 151.2 × 189.0 at (960.9, 201.9), 4px radius | exact |
 | "ANWURII" ink left / baseline | 555.6 / 561.0 | 555.6 / 560.9 |
-| highlight | centred, 30px, single-line baseline 653.2 | centred, **28px / 34**, single line — all four entries, widest (Kariiya) 1436 inside 1480 |
+| highlight | centred, 30px, single-line baseline 653.2 | centred, **28px / 34** in a **900** column — three of four on one line (Senta 806, Kariiya 831, Remotah 855); Jobtech Alliance 1013 takes two |
 | introduction | 30px on a 48 pitch, column from x 64.3 | 30px / 48, column widened 846 → 1000 so the longer approved copy still sets three lines |
 | PUT ME TO WORK | 252.1 × 63.2 at (1196.7, 770.4), 4px radius | 252.1 × 63.2 at (1195.9, 769.6) |
 
@@ -50,8 +50,17 @@ sentence leaving upward under a blur while the incoming one arrives from below a
 beat later. Built as 4000ms / 300ms with a 90ms delay on the arriving line. The
 whole sentence changes as one group. All four entries occupy the same CSS grid
 cell, so the block is already as tall as the longest at every width — measured
-constant at 71px (1512, one line at 28/34) and 71px (375/390, three lines at
-16/23) right through a full cycle.
+constant at 69px (1512 — the two-line reserve the Jobtech entry needs) and
+47px (375/390, two lines at 16/23) right through a full cycle. The
+introduction below it does not move: its top measured 729 unchanged across
+every entry.
+
+The sentences were shortened on 2026-11-28 to the owner's second set, taken
+verbatim, and the column was capped at 900 to stop the line stretching across
+the viewport. Only "At Jobtech Alliance, I redesigned the website and its
+reusable components." exceeds it — 1013 at 28px. Raising `--hl-w` in
+`tokens.css` from 900 to about 1020 would put all four on one line, at the
+cost of the measured column width.
 
 **The halo behind ANWURII is gone.** An earlier pass read a soft glow behind
 the second headline line in the export and reproduced it as a `text-shadow`.
