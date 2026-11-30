@@ -38,7 +38,7 @@ export async function generateMetadata({
       url: `/work/${project.slug}`,
       title,
       description,
-      ...(project.placeholder ? {} : { images: [{ url: project.image }] }),
+      images: [{ url: project.image }],
     },
   }
 }
@@ -93,7 +93,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
           ))}
         </ul>
 
-        <figure className={`cs__cover${project.placeholder ? ' is-placeholder' : ''}`}>
+        <figure className="cs__cover">
           <Image
             src={project.image}
             alt={project.alt}
@@ -102,11 +102,6 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
             sizes="(max-width: 759px) 92vw, 1100px"
             priority
           />
-          {project.placeholder && (
-            <figcaption className="cs__note">
-              Artwork for this project has not been supplied yet.
-            </figcaption>
-          )}
         </figure>
 
         <section className="cs__outbound" aria-labelledby="cs-full">

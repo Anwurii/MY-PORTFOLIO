@@ -82,7 +82,7 @@ export function buildJsonLd() {
         creator: { '@id': `${SITE_URL}/#person` },
         keywords: [...p.tags],
         sameAs: p.behanceUrl,
-        ...(p.placeholder ? {} : { image: `${SITE_URL}${p.image}` }),
+        image: `${SITE_URL}${p.image}`,
       },
     })),
   }

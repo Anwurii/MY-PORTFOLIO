@@ -31,18 +31,30 @@ export function SelectedWork() {
       <div className="work__grid">
         <div className="work__aside">
           <div className="work__sticky">
-            <h2 id="work-title" className="work__title">
-              {work.heading}
-            </h2>
-            <p className="work__intro">{work.intro}</p>
+            {/*
+              * The reveal sits INSIDE the sticky block, never on it: a
+              * transform on a sticky element makes it a containing block
+              * for its descendants and the stop stops working.
+              *
+              * Heading and introduction share one observer, so they always
+              * arrive together rather than as two near-simultaneous beats.
+              */}
+            <Reveal className="work__head">
+              <h2 id="work-title" className="work__title">
+                {work.heading}
+              </h2>
+              <p className="work__intro">{work.intro}</p>
+            </Reveal>
           </div>
         </div>
 
         <ol className="work__list">
           {work.projects.map((p, i) => (
-            <Reveal as="li" className="work__item" key={p.id}>
+            /* the first tile follows the heading by a beat; the rest
+               scroll into view on their own, so they wait for nothing */
+            <Reveal as="li" className="work__item" key={p.id} delay={i === 0 ? 80 : 0}>
               <Link
-                className={`work__link${p.placeholder ? ' is-placeholder' : ''}`}
+                className="work__link"
                 href={`/work/${p.slug}`}
                 aria-label={`${p.title} — ${work.cta}`}
                 /* read by the custom cursor, which becomes the hover label */
@@ -68,12 +80,7 @@ export function SelectedWork() {
               </Link>
 
               <div className="work__caption">
-                <h3 className="work__name">
-                  {p.title}
-                  {p.placeholder ? (
-                    <span className="u-sr-only"> — artwork not supplied yet</span>
-                  ) : null}
-                </h3>
+                <h3 className="work__name">{p.title}</h3>
                 <p className="work__desc">{p.caption}</p>
               </div>
             </Reveal>

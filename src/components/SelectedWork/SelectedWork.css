@@ -7,6 +7,14 @@
  * reference at the same width.
  * ------------------------------------------------------------------ */
 .work {
+  /*
+   * A gentler curve than --ease-out for the hover scale. --ease-out is
+   * tuned for entrances and overshoots into its final frame, which on a
+   * slow, continuous hover reads as a snap at the end. This is a plain
+   * ease-out cubic: it decelerates and stops.
+   */
+  --work-ease: cubic-bezier(0.33, 1, 0.68, 1);
+
   padding-top: calc(96 * var(--u));
   padding-bottom: calc(96 * var(--u));
 }
@@ -33,20 +41,31 @@
   top: calc(140 * var(--u));
 }
 
+/*
+ * Pure white, so the heading carries the hierarchy on its own and the
+ * muted introduction below it reads as clearly secondary. (--c-fg is
+ * #ffffff; the token rather than the literal, as everywhere else.)
+ */
 .work__title {
   margin: 0 0 calc(24 * var(--u));
   font-size: calc(52 * var(--u));
   line-height: 1.08;
   letter-spacing: calc(-4 * var(--u));
   font-weight: 700;
-  color: var(--c-heading-gray);
+  color: var(--c-fg);
 }
 
+/*
+ * Tracked at -1px rather than -2: the looser setting is what makes it sit
+ * back from the heading. Size, weight, colour, leading and the narrow
+ * column it wraps inside are unchanged.
+ */
 .work__intro {
   margin: 0;
+  font-family: var(--font-sans);
   font-size: calc(28 * var(--u));
   line-height: calc(34 * var(--u));
-  letter-spacing: calc(-2 * var(--u));
+  letter-spacing: calc(-1 * var(--u));
   font-weight: 400;
   color: var(--c-fg-muted);
   max-width: calc(380 * var(--u));
@@ -85,8 +104,6 @@
 .work__img {
   object-fit: cover;              /* object-position is per artwork */
 }
-
-.work__link.is-placeholder { outline: 1px dashed var(--c-hairline); outline-offset: -1px; }
 
 .work__link:focus-visible {
   outline: 2px solid var(--c-focus);
@@ -157,10 +174,47 @@ html:not(.has-custom-cursor) .work__link:hover .work__cta { opacity: 1; }
 /* ---- motion -------------------------------------------------------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  .work__img { transition: transform 260ms var(--ease-out); }
-  .work__link:hover .work__img,
-  .work__link:focus-visible .work__img { transform: scale(1.02); }
-  .work__cta { transition: opacity 200ms var(--ease-out); }
+  /*
+   * Hover is `transform` and `opacity` only — nothing that touches layout,
+   * so the caption below never moves and the scale is composited.
+   *
+   * The scale lives on the image, which is absolutely positioned by
+   * next/image's `fill`, inside a rounded `overflow: hidden` link. It can
+   * therefore never spill past the corners or change the tile's size.
+   */
+  .work__img {
+    transition: transform 460ms var(--work-ease);
+  }
+
+  /*
+   * Guarded on `hover: hover`. Without it a tap on a touch device leaves
+   * the :hover state latched until the next tap somewhere else, so the
+   * tile would sit scaled up after the visitor came back from a case
+   * study. Keyboard focus keeps the same treatment, on every device.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    .work__link:hover .work__img { transform: scale(1.03); }
+  }
+  .work__link:focus-visible .work__img { transform: scale(1.03); }
+
+  .work__cta { transition: opacity 220ms var(--work-ease); }
+
+  /*
+   * The entrance, shared with the rest of the page (Reveal.css), tuned
+   * here only: a little quicker and a shorter lift than the site default,
+   * because these tiles are large and a long travel on something this big
+   * reads as sluggish. The caption rides with its own tile, so a tile and
+   * its name always arrive together.
+   */
+  .work__item.reveal,
+  .work__head.reveal {
+    transform: translateY(14px);
+    transition:
+      opacity 520ms var(--work-ease) var(--reveal-delay, 0ms),
+      transform 520ms var(--work-ease) var(--reveal-delay, 0ms);
+  }
+  .work__item.reveal.is-in,
+  .work__head.reveal.is-in { transform: none; }
 }
 
 /* ---- tablet -------------------------------------------------------- */
@@ -177,7 +231,7 @@ html:not(.has-custom-cursor) .work__link:hover .work__cta { opacity: 1; }
   .work__aside { align-self: auto; }
   .work__sticky { position: static; }
   .work__title { font-size: 38px; letter-spacing: -2px; }
-  .work__intro { font-size: 20px; line-height: 26px; letter-spacing: -0.6px; max-width: 46ch; }
+  .work__intro { font-size: 20px; line-height: 26px; letter-spacing: -0.3px; max-width: 46ch; }
   .work__list { row-gap: 56px; }
   .work__name { font-size: 20px; }
   .work__desc { font-size: 16px; line-height: 22px; }
@@ -190,7 +244,7 @@ html:not(.has-custom-cursor) .work__link:hover .work__cta { opacity: 1; }
   .work { padding-block: 40px; }
   .work__grid { margin-inline: 20px; row-gap: 32px; }
   .work__title { font-size: 30px; }
-  .work__intro { font-size: 17px; line-height: 23px; letter-spacing: -0.4px; }
+  .work__intro { font-size: 17px; line-height: 23px; letter-spacing: -0.2px; }
   .work__list { row-gap: 44px; }
   .work__link { border-radius: 14px; }
 

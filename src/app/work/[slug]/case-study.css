@@ -57,12 +57,6 @@
   background: var(--c-surface);
 }
 .cs__cover img { width: 100%; height: auto; }
-.cs__cover.is-placeholder { outline: 1px dashed var(--c-hairline); outline-offset: -1px; }
-.cs__note {
-  padding: 14px 18px;
-  font-size: calc(18 * var(--u));
-  color: var(--c-fg-dim);
-}
 
 .cs__h2 {
   margin: 0;
@@ -123,5 +117,4 @@
   .cs__h2 { font-size: 20px; }
   .cs__body { font-size: 15px; }
   .cs__more-link { font-size: 17px; min-height: 56px; }
-  .cs__note { font-size: 13px; }
 }

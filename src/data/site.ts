@@ -64,8 +64,6 @@ export interface Project {
    * container never crops a screen or a wordmark that matters.
    */
   objectPosition: string
-  /** true when `image` is a stand-in, not the real artwork */
-  placeholder?: boolean
 }
 
 export interface ExperienceEntry {
@@ -340,11 +338,19 @@ export const site = {
         behanceTitle: 'KARIIYA: AI SAAS WEBSITE DESIGN',
         behanceUrl: 'https://www.behance.net/gallery/242830513/KARIIYA-AI-SAAS-WEBSITE-DESIGN',
         tags: ['Figma', 'Product Design', 'UI/UX', 'Web Design', 'SaaS', 'Landing page'],
-        image: '/images/work/kariya-placeholder.svg',
-        alt: 'Placeholder — Kariiya artwork has not been supplied yet',
+        image: '/images/work/kariiya.webp',
+        alt: 'Kariiya — the AI job-search landing page on a desktop and a phone, under a repeating orange KARIIYA ribbon',
         caption: 'AI SaaS · Web design',
+        /*
+         * 2000 × 1578 (1.267:1) in the shared 1.4:1 frame, so ~9.5% of the
+         * height goes — split evenly, ~4.75% off each end. Nothing that
+         * matters is near those edges: both headlines and the whole phone
+         * screen sit mid-frame, the ribbon along the top already bleeds off
+         * the corner and repeats, and the bottom is the shadow under the
+         * mockups. Compared against 42% and 58% in the browser; centred is
+         * the one that keeps the composition balanced.
+         */
         objectPosition: '50% 50%',
-        placeholder: true,
       },
     ] satisfies Project[],
   },
