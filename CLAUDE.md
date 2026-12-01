@@ -175,6 +175,13 @@ reintroduce a `:root[data-theme='light']` block.
   section of their own.
 - Both headline lines are flat, solid `--c-fg`. No text-shadow, no filter, no
   duplicated glow layer — the design has no halo behind ANWURII.
+- Before You Ask is four static cards, not an accordion: the reference
+  shows every answer open and carries no disclosure control, so nothing in
+  it is clickable except the CTA. The braced numeral is deliberately
+  larger than the room above the question and runs off the card's top and
+  right edges, where `overflow: clip` cuts it. Below 760 the card's top
+  padding grows instead, so the numeral clears the question rather than
+  landing on top of it — a phone's questions use nearly the whole card.
 - The process grid's lattice is not a centre cross. What carries a rule is
   the GUTTER: between a number and its text, and between the two rows — so
   the lines come in close-set pairs at 178.4 / 195.4 and 325.6 / 350.8.
@@ -234,7 +241,10 @@ reintroduce a `:root[data-theme='light']` block.
 9. ✅ "How I Work" replaced by the "IDEAS IN, RESULTS OUT." process grid,
    measured from its own reference, and moved to sit directly after the
    statement
-10. ⬜ Remaining: case study narrative content (blocked — see
+10. ✅ Before You Ask rebuilt from its own reference: centred heading, a
+    4px-radius CTA, and four #070707 cards with a 16px radius, each rising
+    from 56 below as the section arrives
+11. ⬜ Remaining: case study narrative content (blocked — see
     ASSET-CHECKLIST.md), deeper a11y audit
 
 Migrated from Vite to Next.js after milestone 3. The hero was rebuilt at

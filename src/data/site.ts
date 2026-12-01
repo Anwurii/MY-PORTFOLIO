@@ -497,19 +497,29 @@ export const site = {
     ],
   },
 
+  /*
+   * Before you ask.
+   *
+   * Four cards, in the order the design reference sets: the reference shows
+   * exactly these four and renumbers them, so "How soon are you ready to
+   * start? — Yesterday" is not rendered. It is kept below rather than
+   * deleted; drop it back into the array and renumber to restore it.
+   *
+   *   { n: '02', q: 'HOW SOON ARE YOU READY TO START?', a: 'Yesterday' },
+   */
   faq: {
-    heading: ['BEFORE', 'YOU', 'ASK…'],
+    heading: 'BEFORE YOU ASK\u2026',
     cta: 'PUT ME TO WORK',
     items: [
       {
         n: '01',
         q: 'SO, WHAT DO YOU ACTUALLY DO?',
-        a: 'I turn “we have an idea” into “this makes sense.” That means figuring out the experience, designing the interface, and paying attention to all the little things people notice when they go wrong.',
+        a: 'I turn \u201cwe have an idea\u201d into \u201cthis makes sense.\u201d That means figuring out the experience, designing the interface, and paying attention to all the little things people notice when they go wrong.',
       },
       {
         n: '02',
-        q: 'HOW SOON ARE YOU READY TO START?',
-        a: 'Yesterday',
+        q: 'HOW DO WE START?',
+        a: 'Tell me what you have in mind and when you need it. We\u2019ll figure out the scope, timing, and whether we\u2019re a good fit.',
       },
       {
         n: '03',
@@ -519,12 +529,7 @@ export const site = {
       {
         n: '04',
         q: 'WHAT IF WE DISAGREE ON A DESIGN?',
-        a: 'Let’s put both ideas on the table. I’ll explain my reasoning, listen to yours, and help us find out what works.',
-      },
-      {
-        n: '05',
-        q: 'HOW DO WE START?',
-        a: 'Tell me what you have in mind and when you need it. We’ll figure out the scope, timing, and whether we’re a good fit.',
+        a: 'Let\u2019s put both ideas on the table. I\u2019ll explain my reasoning, listen to yours, and help us find out what works.',
       },
     ] satisfies FaqItem[],
   },
