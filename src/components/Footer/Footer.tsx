@@ -11,16 +11,21 @@ import './Footer.css'
  * The collage above the first divider.
  *
  * `rot` is the card's own rotation and `drop` pushes it down by a share of
- * its own height, so the fan keeps its shape at every card size. `step` is
- * the entrance order — 0 for the outermost pair, 2 for the portrait — which
- * brings the composition in from the edges and lands the portrait last.
+ * its own height, so the fan keeps its shape at every card size.
+ *
+ * `step` is the entrance order and runs left to right, so the fan deals
+ * itself out the way a hand of cards is laid down. `depth` is the stacking:
+ * it rises towards the middle, which is what the reference shows — each
+ * card tucked behind its inward neighbour, with the portrait on top of the
+ * pile. The two are deliberately separate, because the card that arrives
+ * first is not the card that sits furthest back.
  */
 const cards = [
-  { id: 'figma', mark: <Figma />, rot: -14, drop: 13, step: 0 },
-  { id: 'github', mark: <GitHub />, rot: -7, drop: 6, step: 1 },
-  { id: 'portrait', mark: null, rot: 0, drop: 0, step: 2 },
-  { id: 'openai', mark: <OpenAI />, rot: 7, drop: 6, step: 1 },
-  { id: 'claude', mark: <Claude />, rot: 14, drop: 13, step: 0 },
+  { id: 'figma', mark: <Figma />, rot: -14, drop: 13, step: 0, depth: 0 },
+  { id: 'github', mark: <GitHub />, rot: -7, drop: 6, step: 1, depth: 1 },
+  { id: 'portrait', mark: null, rot: 0, drop: 0, step: 2, depth: 2 },
+  { id: 'openai', mark: <OpenAI />, rot: 7, drop: 6, step: 3, depth: 1 },
+  { id: 'claude', mark: <Claude />, rot: 14, drop: 13, step: 4, depth: 0 },
 ]
 
 /**
@@ -75,7 +80,7 @@ export function Footer() {
                   '--rot': `${c.rot}deg`,
                   '--drop': `${c.drop}%`,
                   '--step': c.step,
-                  zIndex: c.id === 'portrait' ? 10 : 5 - c.step,
+                  zIndex: 5 + c.depth * 2,
                 } as React.CSSProperties
               }
             >
@@ -106,7 +111,7 @@ export function Footer() {
                   width={160}
                   height={160}
                 />
-                <span>{closing.moreLabel}</span>
+                <span className="footer__more-text">{closing.moreLabel}</span>
                 <span className="u-sr-only"> (Behance, opens in a new tab)</span>
               </a>
             ) : (
@@ -118,7 +123,7 @@ export function Footer() {
                   width={160}
                   height={160}
                 />
-                <span>{closing.moreLabel}</span>
+                <span className="footer__more-text">{closing.moreLabel}</span>
               </span>
             )}
 
@@ -153,9 +158,13 @@ export function Footer() {
 
           <div className="footer__right">
             {mailto ? (
-              <a className="footer__write" href={mailto}>{closing.contactLabel}</a>
+              <a className="footer__write" href={mailto}>
+                <span className="footer__write-text">{closing.contactLabel}</span>
+              </a>
             ) : (
-              <p className="footer__write">{closing.contactLabel}</p>
+              <p className="footer__write">
+                <span className="footer__write-text">{closing.contactLabel}</span>
+              </p>
             )}
             {email && <CopyEmail email={email} />}
           </div>

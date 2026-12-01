@@ -34,8 +34,15 @@
   background: var(--panel);
   border-radius: calc(20 * var(--u));
   padding: calc(60.8 * var(--u)) calc(62 * var(--u)) calc(75.1 * var(--u));
-  /* the collage is clipped by the divider, never by the panel's corners */
-  overflow: hidden;
+  /*
+   * `clip`, not `hidden`. Both keep the cards inside the panel's corners,
+   * but `hidden` would make the panel a scroll container, and the headline's
+   * scroll-driven colour reads the nearest scroll container — it would
+   * measure itself against the panel instead of the window and never
+   * progress. `clip` cannot become a scroller, so the timeline stays the
+   * page's.
+   */
+  overflow: clip;
 }
 
 /* ---- headline ------------------------------------------------------ */
@@ -51,8 +58,50 @@
   color: var(--c-heading-gray);
 }
 .footer__hl-line { display: block; }
-/* the one white word; everything else stays muted */
+/* the one white word; it carries its own colour, so the sweep below
+   — which only drives the headline's inherited colour — never touches it */
 .footer__hl-lead { color: var(--c-fg); }
+
+/* ---- the headline's scroll-driven warm-up -------------------------- *
+ * The muted words brighten to white as the footer comes up the screen,
+ * tied to the scroll position rather than to a timer: the headline's own
+ * view() timeline drives the colour, so the sweep runs forwards as the
+ * visitor scrolls down and backwards as they scroll up, lands on exactly
+ * the same colour at the same scroll offset every time, and cannot flash
+ * or reset — there is no state anywhere, only the scroll position.
+ *
+ * The range is read off the headline's cover phase: the colour starts
+ * moving just after it first touches the viewport and is fully white by
+ * about a third of the way through, which puts the whole headline white
+ * well before the footer has finished arriving.
+ *
+ * Browsers without scroll-driven animations get the same end state from a
+ * plain colour transition on the panel's reveal — the shorthand that
+ * carries it lives in the motion block below, with the rest of the
+ * entrance.
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .footer__headline {
+      animation: footer-hl-warm linear both;
+      animation-timeline: view();
+      animation-range: cover 5% cover 32%;
+    }
+  }
+}
+
+@keyframes footer-hl-warm {
+  from { color: var(--c-heading-gray); }
+  to   { color: var(--c-fg); }
+}
+
+/*
+ * Reduced motion gets the end of the sweep rather than its beginning: the
+ * headline is simply white, which is where it was always going.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .footer__headline { color: var(--c-fg); }
+}
 
 /* ---- the collage --------------------------------------------------- *
  * The box is shorter than the cards, so only their upper part shows and
@@ -65,7 +114,7 @@
   align-items: flex-start;
   margin-top: calc(88.8 * var(--u));
   height: calc(164 * var(--u));
-  overflow: hidden;
+  overflow: clip;
 }
 
 .footer__card {
@@ -77,7 +126,12 @@
   height: calc(190 * var(--u));
   margin-inline: calc(-7.5 * var(--u));
   border: calc(9 * var(--u)) solid #ffffff;
-  border-radius: calc(14 * var(--u));
+  /*
+   * 30 on the outside; the 9 of border leaves the dark face an inner 21,
+   * which is what keeps the logo's corner and the frame's corner concentric
+   * rather than one squared off inside the other.
+   */
+  border-radius: calc(30 * var(--u));
   background: #0a0a0a;
   overflow: hidden;
   /* rotate about the bottom centre, so the fan opens upward */
@@ -208,15 +262,16 @@ a.footer__more:focus-visible { outline: 2px solid var(--c-focus); outline-offset
   translate: -50% -50%;
   display: grid;
   place-items: center;
-  width: calc(63.5 * var(--u));
-  height: calc(63.5 * var(--u));
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
   border: 1px solid var(--chip-edge);
   border-radius: 50%;
   background: var(--chip);
   color: var(--c-fg);
   cursor: pointer;
 }
-.footer__totop svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+.footer__totop-mark { display: grid; place-items: center; }
+.footer__totop svg { display: block; width: calc(22.7 * var(--u)); height: calc(22.7 * var(--u)); }
 .footer__totop:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; }
 
 /* ---- "Write me here" and the email chip ---------------------------- */
@@ -305,88 +360,205 @@ a.footer__write:focus-visible { outline: 2px solid var(--c-focus); outline-offse
 .footer__credits p:last-child { text-align: right; }
 
 /* ---- motion -------------------------------------------------------- *
- * One observer on the panel; everything below staggers off `.is-in`.
- * Only `opacity`, `translate` and `rotate` move, so nothing reflows and
- * the whole sequence composites.
+ * One observer on the panel; everything below staggers off `.is-in`, so
+ * the footer arrives as one choreographed sequence rather than as six
+ * components each noticing the viewport on their own.
+ *
+ * Order: the headline, then the collage dealing itself out left to right,
+ * then the rule wiping across under it, then the row, the second rule and
+ * the credits. Only `opacity`, `translate`, `scale` and `rotate` are
+ * touched — nothing reflows, and the whole thing composites.
  *
  * Declared inside no-preference, so reduced motion gets the finished
  * footer with no travel and no stagger at all.
  * ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
-  .footer__headline,
-  .footer__rule,
-  .footer__main,
-  .footer__credits {
+  /* the ease the whole sequence shares: a long, settled deceleration */
+  .footer { --foot-swing: cubic-bezier(0.16, 1, 0.3, 1); }
+
+  .footer__headline {
     opacity: 0;
     translate: 0 16px;
     transition:
-      opacity 560ms var(--foot-ease) var(--d, 0ms),
-      translate 640ms var(--foot-ease) var(--d, 0ms);
+      opacity 560ms var(--foot-ease),
+      translate 640ms var(--foot-ease),
+      /* the fallback path for the scroll sweep above; where view() works,
+         the animation outranks this and the transition never shows */
+      color 760ms var(--foot-ease) 160ms;
   }
-  /* the rules only fade; a 1px line sliding reads as a glitch */
-  .footer__rule { translate: none; transition: opacity 460ms var(--foot-ease) var(--d, 0ms); }
+  .footer__panel.is-in .footer__headline { opacity: 1; translate: 0 0; }
 
+  @supports not (animation-timeline: view()) {
+    .footer__panel.is-in .footer__headline { color: var(--c-fg); }
+  }
+
+  /*
+   * The cards rise into the fan from below, left to right. Each keeps its
+   * own rotation the whole way, because `rotate` is a separate property
+   * from `translate` and is never animated — so a card is never caught
+   * mid-angle, and the resting position is exactly the composed one:
+   * `translate: 0 var(--drop)`, the same value the static layout uses.
+   */
+  .footer__card {
+    opacity: 0;
+    translate: 0 calc(var(--drop, 0%) + 72 * var(--u));
+    transition:
+      translate 820ms var(--foot-swing) calc(120ms + var(--step) * 90ms),
+      opacity 460ms var(--foot-swing) calc(120ms + var(--step) * 90ms);
+  }
+  .footer__panel.is-in .footer__card { opacity: 1; translate: 0 var(--drop, 0%); }
+
+  /*
+   * The rules wipe open from the left rather than fading. scaleX on a 1px
+   * line cannot shift anything around it, and the transform-origin is what
+   * makes it read as a line being drawn.
+   */
+  .footer__rule {
+    opacity: 0;
+    scale: 0 1;
+    transform-origin: 0 50%;
+    transition:
+      scale 780ms var(--foot-swing) var(--d, 0ms),
+      opacity 200ms linear var(--d, 0ms);
+  }
+  .footer__panel.is-in .footer__rule { opacity: 1; scale: 1 1; }
   .footer__rule:nth-of-type(1) { --d: 300ms; }
-  .footer__main                { --d: 380ms; }
-  .footer__rule:nth-of-type(2) { --d: 460ms; }
-  .footer__credits             { --d: 520ms; }
+  .footer__rule:nth-of-type(2) { --d: 560ms; }
 
-  .footer__panel.is-in .footer__headline,
-  .footer__panel.is-in .footer__rule,
-  .footer__panel.is-in .footer__main,
+  /*
+   * The row arrives as five small, closely spaced lifts rather than one
+   * block, which is enough to feel composed and short enough that it never
+   * holds the reader up.
+   */
+  .footer__more,
+  .footer__socials,
+  .footer__write,
+  .footer__chip,
+  .footer__credits {
+    opacity: 0;
+    translate: 0 16px;
+    /*
+     * One shorthand per element, entrance and hover together: a second
+     * `transition` on the same selector would replace this one outright and
+     * the entrance would lose its delay. The lead-in applies only to the two
+     * properties the entrance moves — the colours stay immediate, so hover
+     * never feels like it is catching up.
+     */
+    transition:
+      opacity 520ms var(--foot-ease) var(--d, 0ms),
+      translate 600ms var(--foot-swing) var(--d, 0ms),
+      color 220ms var(--foot-ease),
+      background-color 220ms var(--foot-ease),
+      border-color 220ms var(--foot-ease);
+  }
+  .footer__more     { --d: 360ms; }
+  .footer__write    { --d: 400ms; }
+  .footer__socials  { --d: 440ms; }
+  .footer__chip     { --d: 480ms; }
+  .footer__credits  { --d: 620ms; }
+
+  .footer__panel.is-in .footer__more,
+  .footer__panel.is-in .footer__socials,
+  .footer__panel.is-in .footer__write,
+  .footer__panel.is-in .footer__chip,
   .footer__panel.is-in .footer__credits {
     opacity: 1;
     translate: 0 0;
   }
 
   /*
-   * The cards rise into the fan from below the divider, outermost pair
-   * first and the portrait last, each keeping its own rotation because
-   * `rotate` is a separate property from `translate` and is never
-   * animated. The portrait travels a little further, which is what gives
-   * the centre of the composition its weight.
+   * The button is centred with its own translate, so its entrance has to
+   * carry that centring with it rather than replace it.
    */
-  .footer__card {
-    opacity: 0;
-    translate: 0 calc(100% + 20px);
-    transition:
-      translate 720ms var(--foot-ease) calc(120ms + var(--step) * 80ms),
-      opacity 420ms var(--foot-ease) calc(120ms + var(--step) * 80ms);
-  }
-  .footer__card--portrait { translate: 0 calc(100% + 48px); }
-
-  .footer__panel.is-in .footer__card { opacity: 1; translate: 0 var(--drop, 0%); }
-
-  /* hover — all transform and colour, never layout */
-  .footer__more,
-  .footer__write,
-  .footer__social,
-  .footer__copy,
   .footer__totop {
+    opacity: 0;
+    translate: -50% calc(-50% + 16px);
     transition:
-      opacity 220ms var(--foot-ease),
-      color 220ms var(--foot-ease),
+      opacity 520ms var(--foot-ease) 500ms,
+      translate 600ms var(--foot-swing) 500ms,
       background-color 220ms var(--foot-ease),
       scale 260ms var(--foot-ease);
+  }
+  .footer__panel.is-in .footer__totop { opacity: 1; translate: -50% -50%; }
+
+  /* hover — all transform and colour, never layout */
+  .footer__social,
+  .footer__copy {
+    transition:
+      color 220ms var(--foot-ease),
+      background-color 220ms var(--foot-ease);
+  }
+  .footer__avatar,
+  .footer__social svg,
+  .footer__totop-mark,
+  .footer__copy svg {
+    transition:
+      scale 260ms var(--foot-ease),
+      translate 260ms var(--foot-ease),
+      opacity 220ms var(--foot-ease);
+  }
+
+  /* the copy control's icon swap, so the check does not simply appear */
+  .footer__copy svg { animation: footer-pop 240ms var(--foot-ease) backwards; }
+  @keyframes footer-pop {
+    from { opacity: 0; scale: 0.7; }
+    to   { opacity: 1; scale: 1; }
+  }
+}
+
+/* ---- the underline that grows under the two text links ------------- *
+ * A pseudo-element rather than `text-decoration`, so it can be revealed
+ * from the left and so it never changes the line's height.
+ * ------------------------------------------------------------------ */
+.footer__more-text,
+.footer__write-text {
+  position: relative;
+}
+.footer__more-text::after,
+.footer__write-text::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-4 * var(--u));
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+  scale: 0 1;
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer__more-text::after,
+  .footer__write-text::after {
+    transition: scale 320ms var(--foot-swing);
   }
 }
 
 /*
  * Hover is guarded on a real pointer, so a tap on a touch screen cannot
  * latch a lifted state. Colour and opacity are offered to everyone; the
- * one transform is kept for visitors who have not asked for less motion.
+ * transforms are kept for visitors who have not asked for less motion.
  */
 @media (hover: hover) and (pointer: fine) {
-  a.footer__more:hover { opacity: 0.78; }
-  a.footer__write:hover { opacity: 0.78; }
+  a.footer__more:hover .footer__more-text::after,
+  a.footer__write:hover .footer__write-text::after { scale: 1 1; }
   a.footer__social:hover { background: #2a2a2a; }
   .footer__totop:hover { background: #2a2a2a; }
   .footer__copy:hover { background: #2a2a2a; color: var(--c-fg); }
-  .footer__chip:hover { border-color: rgba(255, 255, 255, 0.14); }
+  .footer__chip:hover { border-color: rgba(255, 255, 255, 0.18); }
 }
 
+a.footer__more:focus-visible .footer__more-text::after,
+a.footer__write:focus-visible .footer__write-text::after { scale: 1 1; }
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .footer__totop:hover { scale: 1.05; }
+  /* the portrait grows inside its own frame; nothing around it moves */
+  a.footer__more:hover .footer__avatar { scale: 1.05; }
+  /* the icons lift rather than swell, so the bar's cells stay put */
+  a.footer__social:hover svg { translate: 0 -2px; }
+  .footer__totop:hover { scale: 1.04; }
+  .footer__totop:hover .footer__totop-mark { translate: 0 -2px; }
+  .footer__copy:hover svg { translate: 0 -1px; }
 }
 
 /* ---- tablet -------------------------------------------------------- */
@@ -400,7 +572,7 @@ a.footer__write:focus-visible { outline: 2px solid var(--c-focus); outline-offse
     width: 112px; height: 132px;
     margin-inline: -4px;
     border-width: 6px;
-    border-radius: 10px;
+    border-radius: 21px;
   }
   .footer__card svg { height: 84px; }
 
@@ -445,7 +617,7 @@ a.footer__write:focus-visible { outline: 2px solid var(--c-focus); outline-offse
     width: 16vw; height: 19vw;
     margin-inline: -1vw;
     border-width: 0.9vw;
-    border-radius: 1.8vw;
+    border-radius: 3vw;
   }
   .footer__card svg { height: 11vw; }
 
@@ -483,4 +655,16 @@ a.footer__write:focus-visible { outline: 2px solid var(--c-focus); outline-offse
   }
   .footer__credits p { font-size: 14px; }
   .footer__credits p:last-child { text-align: left; }
+}
+
+/* ---- phone: the back-to-top button is no longer centred ------------ *
+ * It sits in the grid instead, so both its resting translate and its
+ * entrance have to drop the -50% that centres it on desktop.
+ * ------------------------------------------------------------------ */
+@media (max-width: 759px) {
+  .footer__panel.is-in .footer__totop { translate: 0 0; }
+}
+
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+  .footer__totop { translate: 0 16px; }
 }

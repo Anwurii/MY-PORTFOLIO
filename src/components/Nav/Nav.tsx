@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
 import { Menu, X } from 'lucide-react'
 import { site, type NavLink } from '../../data/site'
+import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { ComposeIcon } from './NavIcons'
 import './Nav.css'
 
@@ -17,9 +18,16 @@ import './Nav.css'
  *
  * The bar holds only what the design shows. There is no theme control: the
  * site is dark only.
+ *
+ * It is direction-aware: it slides out of the way while the visitor reads
+ * down the page and comes back the moment they scroll up, and it is always
+ * there at the top. An open menu pins it, so the panel can never be left
+ * hanging off the top of the screen.
  */
 export function Nav() {
   const [open, setOpen] = useState(false)
+  const scrolledAway = useScrollDirection()
+  const hidden = scrolledAway && !open
   const menuId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -79,7 +87,7 @@ export function Nav() {
   }
 
   return (
-    <header className="nav" role="banner">
+    <header className={`nav${hidden ? ' nav--away' : ''}`} role="banner">
       <nav className="nav__bar" aria-label="Primary">
         <a className="nav__avatar" href="#top" aria-label={`${site.name} — back to top`}>
           <Image

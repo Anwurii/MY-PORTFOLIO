@@ -2,16 +2,44 @@
  * Navigation — fixed pixel geometry measured at the 1512px design
  * frame. It does NOT grow with the viewport above 1512px; below it,
  * --hs scales it down, and under 760px it becomes a compact bar.
+ *
+ * The bar is direction-aware, and --nav-y is how it leaves: the hidden
+ * state only changes that one custom property, so the two breakpoints
+ * keep their own horizontal centring (-50% on desktop, none on the phone,
+ * where the bar is pinned to both edges instead).
  * ------------------------------------------------------------------ */
 
 .nav {
+  --nav-y: 0px;
+
   position: fixed;
   top: calc(var(--nav-top) * var(--nu));
   left: 50%;
-  translate: -50% 0;
+  translate: -50% var(--nav-y);
   z-index: 50;
   width: calc(var(--nav-w) * var(--nu));
   max-width: calc(100vw - 32px);
+}
+
+/*
+ * Far enough to clear its own height plus the gap it sits in, so nothing
+ * of it is left hanging at the top of the screen.
+ */
+.nav--away { --nav-y: calc(-100% - calc(var(--nav-top) * var(--nu))); }
+
+/*
+ * A keyboard visitor who tabs into the bar while it is away brings it
+ * back, so focus is never on something they cannot see.
+ */
+.nav:focus-within { --nav-y: 0px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav {
+    transition:
+      translate 300ms cubic-bezier(0.33, 1, 0.68, 1),
+      opacity 240ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  .nav--away:not(:focus-within) { opacity: 0; }
 }
 
 .nav__bar {
@@ -174,7 +202,15 @@ a.nav__panel-link:focus-visible { outline: 2px solid var(--c-focus); outline-off
 }
 
 @media (max-width: 759px) {
-  .nav { width: auto; left: 16px; right: 16px; translate: none; top: 16px; max-width: none; }
+  .nav {
+    width: auto;
+    left: 16px;
+    right: 16px;
+    translate: 0 var(--nav-y);
+    top: 16px;
+    max-width: none;
+  }
+  .nav--away { --nav-y: calc(-100% - 16px); }
   .nav__bar {
     height: 60px;
     border-width: 2px;

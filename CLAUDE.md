@@ -37,7 +37,10 @@ shadows, sections or effects that are not in the reference.
 - Plain CSS, one stylesheet per component, tokens in `src/app/tokens.css`
 - No animation library. The hero entrance and the company carousel are pure
   CSS; the scroll reveals use `src/hooks/useInView.ts` (IntersectionObserver +
-  a scroll backstop) with the transition in `src/components/Reveal/Reveal.css`
+  a scroll backstop) with the transition in `src/components/Reveal/Reveal.css`.
+  The footer headline's grey-to-white sweep is a native scroll-driven
+  animation (`animation-timeline: view()`), and the navigation's
+  hide-on-scroll uses `src/hooks/useScrollDirection.ts`
 - `next/image` for every bitmap. The hero portrait carries `priority`.
 - `lucide-react` for UI icons; brand marks are inline SVG
 - Helvetica Neue via the local system stack — **no web font files**, so it is
@@ -169,6 +172,26 @@ reintroduce a `:root[data-theme='light']` block.
   section of their own.
 - Both headline lines are flat, solid `--c-fg`. No text-shadow, no filter, no
   duplicated glow layer — the design has no halo behind ANWURII.
+- The footer is one `Reveal` with `effect="none"`; every part of the panel
+  staggers off `.is-in` beneath it, so the entrance is one sequence rather
+  than six components each watching the viewport. The collage deals itself
+  out left to right (`--step`), and its stacking (`--depth`) rises towards
+  the portrait, which is a separate thing — the card that arrives first is
+  not the card that sits furthest back. Cards animate `translate` only and
+  never `rotate`, so each keeps its angle the whole way and settles on the
+  same `translate: 0 var(--drop)` the static layout uses.
+- `.footer__panel` and `.footer__collage` use `overflow: clip`, not `hidden`.
+  `hidden` makes an element a scroll container, and a scroll-driven
+  animation inside it would measure itself against that box instead of the
+  window — the headline's colour sweep would never progress.
+- An element that animates on entrance gets exactly ONE `transition`
+  shorthand covering its hover properties too. A second shorthand on the
+  same selector replaces the first outright and the entrance silently loses
+  its delay.
+- The navigation hides on scroll down and returns on scroll up. Only
+  `--nav-y` changes, so each breakpoint keeps its own centring (`-50%` on
+  desktop, none on the phone). `.nav:focus-within` pins it open, so a
+  keyboard visitor never lands on something off-screen.
 - The company carousel's 80px spacing is a trailing margin on the item, never
   a flex `gap` on the row. That is what makes the six copies abut, the track
   a whole number of rows wide, and `translateX(-16.6667%)` exactly one row.
@@ -193,7 +216,11 @@ reintroduce a `:root[data-theme='light']` block.
    the company carousel
 7. ✅ Footer rebuilt as one rounded panel from its own reference: the
    closing headline and collage folded in, measured to ±1px
-8. ⬜ Remaining: case study narrative content (blocked — see
+8. ✅ Footer refinement: 30px card corners, the collage dealt left to right
+   from below, dividers wiping open, a staggered content row, the reference's
+   broken-ring back-to-top mark, a scroll-driven headline sweep and a
+   direction-aware navigation bar
+9. ⬜ Remaining: case study narrative content (blocked — see
    ASSET-CHECKLIST.md), deeper a11y audit
 
 Migrated from Vite to Next.js after milestone 3. The hero was rebuilt at
