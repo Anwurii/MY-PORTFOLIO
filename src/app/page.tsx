@@ -4,7 +4,7 @@ import { Companies } from '../components/Companies/Companies'
 import { Statement } from '../components/Statement/Statement'
 import { SelectedWork } from '../components/SelectedWork/SelectedWork'
 import { Experience } from '../components/Experience/Experience'
-import { HowIWork } from '../components/HowIWork/HowIWork'
+import { Process } from '../components/Process/Process'
 import { Faq } from '../components/Faq/Faq'
 import { Footer } from '../components/Footer/Footer'
 import { Intro } from '../components/Intro/Intro'
@@ -22,8 +22,8 @@ export default function HomePage() {
         <Companies />
         <SelectedWork />
         <Statement />
+        <Process />
         <Experience />
-        <HowIWork />
         <Faq />
       </main>
       <Footer />

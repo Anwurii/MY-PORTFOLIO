@@ -1,0 +1,392 @@
+/* ------------------------------------------------------------------ *
+ * The process grid — "IDEAS IN, RESULTS OUT."
+ *
+ * Measured from the supplied reference (2000 × 1299 for the 1512 CSS
+ * frame, so image px ÷ 1.32275). Panel-relative CSS px:
+ *
+ *   panel       x 56..1943, y 189..1242  → 1428 × 797, inset 42
+ *   panel fill  #070707 on the page's black
+ *   headline    ink 568..1420 → 645 wide, cap top 57.5, baseline 97.5
+ *   verticals   178.4 · 195.4   and   875.9 · 892.9   (full height)
+ *   horizontals 325.6 · 350.8   and   663.0           (full width)
+ *   numbers     ink 85.4 wide, cap 61.2 → 84px, right-aligned to the
+ *               first vertical of their column
+ *   text        starts 10.2 right of the second vertical
+ *   columns     pitch 697.5, so the second column's rules are the first
+ *               column's plus half the panel
+ *
+ * The lattice is NOT a centre cross: what is ruled is the gutter between
+ * a number and its text, and the gutter between the two rows. Both sides
+ * of each gutter carry a line, which is where the close-set pairs come
+ * from. Every rule below is positioned from the same tokens the grid
+ * tracks are built from, so a rule cannot drift off its track.
+ *
+ * Type is solved from the reference rather than assumed. "We talk about
+ * your goals, the problem" measures 407.5 there and renders 407.6 at 24px
+ * with no tracking, which fixes both the size and the tracking at once;
+ * the headline and the stage titles were solved the same way.
+ * ------------------------------------------------------------------ */
+.proc {
+  /*
+   * The unit the whole section is written in: the page's scalable unit at
+   * the design frame, and plain px at the two smaller breakpoints, where
+   * the numbers below are replaced rather than scaled.
+   */
+  --pu: var(--u);
+
+  --panel-w:  1428;
+  --panel-r:  30;
+  --pad-x:    16.5;
+
+  --num-col:  161.9;   /* cell left → first vertical */
+  --gut:      17;      /* first vertical → second */
+  --text-pad: 10.2;    /* second vertical → text */
+
+  --row1:     325.6;
+  --row-gap:  25.2;
+  --row2:     312.2;
+  --tail:     134;     /* the open band the panel keeps below the grid */
+
+  --head-fs:  54;
+  --head-lh:  59.4;
+  --head-gap: 35.6;    /* puts the headline's baseline 45.4 above the panel */
+
+  --n-fs:     84;
+  --n-lh:     70;      /* lands the digits' baseline 8 above the row's rule */
+
+  --title-fs:  30;
+  --title-lh:  36;
+  --title-gap: 11;     /* title baseline → first body baseline = 45 */
+
+  --body-fs:  24;
+  --body-lh:  36;
+  --body-w:   432;     /* reproduces every line break in the reference */
+
+  --cell-pb:  4;
+
+  --panel: #070707;
+  --draw: cubic-bezier(0.16, 1, 0.3, 1);
+
+  padding-block: calc(60 * var(--u));
+}
+
+/* ---- headline ------------------------------------------------------ */
+
+.proc__heading {
+  margin: 0 0 calc(var(--head-gap) * var(--pu));
+  text-align: center;
+  font-size: calc(var(--head-fs) * var(--pu));
+  line-height: calc(var(--head-lh) * var(--pu));
+  letter-spacing: 0;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--c-fg);
+}
+
+/* ---- the panel ----------------------------------------------------- */
+
+.proc__panel {
+  position: relative;
+  width: calc(var(--panel-w) * var(--pu));
+  margin-inline: auto;
+  border-radius: calc(var(--panel-r) * var(--pu));
+  background: var(--panel);
+  /*
+   * `clip`, never `hidden`: it trims the rules to the panel's rounded
+   * corners without turning the panel into a scroll container.
+   */
+  overflow: clip;
+}
+
+/* ---- the lattice --------------------------------------------------- */
+
+.proc__rules {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.proc__v,
+.proc__h {
+  position: absolute;
+  background: var(--c-rule);
+}
+
+/* верticals run the full height and are drawn downward */
+.proc__v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform-origin: 50% 0;
+}
+/* horizontals run the full width and are drawn rightward */
+.proc__h {
+  left: 0;
+  right: 0;
+  height: 1px;
+  transform-origin: 0 50%;
+}
+
+/*
+ * The second column's pair is the first column's offset by exactly half
+ * the panel, which is what `50%` says here — the columns are equal, so
+ * half the panel IS the column pitch measured from the same edge.
+ */
+.proc__v--a { left: calc((var(--pad-x) + var(--num-col)) * var(--pu)); }
+.proc__v--b { left: calc((var(--pad-x) + var(--num-col) + var(--gut)) * var(--pu)); }
+.proc__v--c { left: calc(50% + var(--num-col) * var(--pu)); }
+.proc__v--d { left: calc(50% + (var(--num-col) + var(--gut)) * var(--pu)); }
+
+.proc__h--a { top: calc(var(--row1) * var(--pu)); }
+.proc__h--b { top: calc((var(--row1) + var(--row-gap)) * var(--pu)); }
+.proc__h--c { top: calc((var(--row1) + var(--row-gap) + var(--row2)) * var(--pu)); }
+
+/* ---- the four stages ----------------------------------------------- */
+
+.proc__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows:
+    calc(var(--row1) * var(--pu))
+    calc(var(--row-gap) * var(--pu))
+    calc(var(--row2) * var(--pu))
+    calc(var(--tail) * var(--pu));
+  margin: 0;
+  padding: 0 calc(var(--pad-x) * var(--pu));
+  list-style: none;
+}
+
+/* row 2 of the lattice is the grid's third track — the second is the
+   ruled gutter between them, and the fourth is the open band below */
+.proc__cell:nth-child(1) { grid-area: 1 / 1; }
+.proc__cell:nth-child(2) { grid-area: 1 / 2; }
+.proc__cell:nth-child(3) { grid-area: 3 / 1; }
+.proc__cell:nth-child(4) { grid-area: 3 / 2; }
+
+/*
+ * Number and text are bottom-aligned, so the digits' baseline and the
+ * last line of the description settle on the same rule — which is what
+ * drops the composition onto the lattice instead of floating it inside
+ * the cell.
+ */
+.proc__cell {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--num-col) * var(--pu)) 1fr;
+  column-gap: calc((var(--gut) + var(--text-pad)) * var(--pu));
+  align-items: end;
+  padding-bottom: calc(var(--cell-pb) * var(--pu));
+}
+
+/*
+ * Each piece of text sits in a clip box it rises out of. The box carries
+ * room below the baseline and takes it straight back with a matching
+ * negative margin, so descenders are clear of the clip edge once the line
+ * has settled and the layout is untouched — and nothing can be seen
+ * crossing a rule on its way in.
+ */
+.proc__clip,
+.proc__n,
+.proc__title,
+.proc__body {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.22em;
+}
+.proc__clip { margin-bottom: -0.22em; }
+
+.proc__ink,
+.proc__n-ink {
+  display: block;
+}
+
+.proc__n {
+  margin-bottom: -0.22em;
+  text-align: right;
+  font-size: calc(var(--n-fs) * var(--pu));
+  line-height: calc(var(--n-lh) * var(--pu));
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--c-heading-gray);
+}
+
+.proc__text { min-width: 0; }
+
+.proc__title {
+  margin: 0 0 calc(var(--title-gap) * var(--pu) - 0.22em);
+  font-size: calc(var(--title-fs) * var(--pu));
+  line-height: calc(var(--title-lh) * var(--pu));
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  color: var(--c-fg);
+}
+
+.proc__body {
+  margin: 0 0 -0.22em;
+  max-width: calc(var(--body-w) * var(--pu));
+  font-size: calc(var(--body-fs) * var(--pu));
+  line-height: calc(var(--body-lh) * var(--pu));
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--c-heading-gray);
+}
+
+/* the phone's dividers, which belong to the cell so they track its real
+   height; the lattice's own horizontals take over above 760 */
+.proc__cell::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--c-rule);
+  transform-origin: 0 50%;
+  display: none;
+}
+
+/* ---- the reveal ----------------------------------------------------- *
+ * One observer on the section; the lattice draws itself first, then each
+ * stage emerges from inside its own cell — number, title, description —
+ * so the four read as one composition arriving rather than four cards.
+ *
+ * Only `scale`, `translate` and `opacity` move, so nothing reflows. It is
+ * all declared inside no-preference, which leaves reduced motion the
+ * settled grid with nothing hidden and nothing clipped.
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .proc__ink,
+  .proc__n-ink {
+    opacity: 0;
+    translate: 0 28px;
+    transition:
+      opacity 680ms var(--ease-out) var(--d, 0ms),
+      translate 720ms var(--draw) var(--d, 0ms);
+  }
+  .proc.is-in .proc__ink,
+  .proc.is-in .proc__n-ink {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* collapsed along their own length, never across it, so the line keeps
+     its 1px weight the whole way */
+  .proc__v { scale: 1 0; transition: scale 720ms var(--draw) var(--d, 0ms); }
+  .proc__h,
+  .proc__cell::after { scale: 0 1; transition: scale 760ms var(--draw) var(--d, 0ms); }
+
+  .proc.is-in .proc__v,
+  .proc.is-in .proc__h,
+  .proc.is-in .proc__cell::after { scale: 1 1; }
+
+  .proc__v--a { --d: 100ms; }
+  .proc__v--b { --d: 160ms; }
+  .proc__v--c { --d: 220ms; }
+  .proc__v--d { --d: 280ms; }
+  .proc__h--a { --d: 180ms; }
+  .proc__h--b { --d: 240ms; }
+  .proc__h--c { --d: 300ms; }
+
+  /* the cell index drives the stagger; the three pieces inside a cell
+     follow one another closely enough to read as one movement */
+  .proc__cell::after      { --d: calc(220ms + var(--i) * 95ms); }
+  .proc__n-ink            { --d: calc(320ms + var(--i) * 95ms); }
+  .proc__title .proc__ink { --d: calc(400ms + var(--i) * 95ms); }
+  .proc__body .proc__ink  { --d: calc(470ms + var(--i) * 95ms); }
+}
+
+/* ---- tablet -------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .proc {
+    --pu: 1px;
+    --panel-r:  24;
+    --pad-x:    14;
+    --num-col:  104;
+    --gut:      12;
+    --text-pad: 8;
+    --row1:     250;
+    --row-gap:  20;
+    --row2:     238;
+    --tail:     88;
+    --head-fs:  38;
+    --head-lh:  42;
+    --head-gap: 26;
+    --n-fs:     56;
+    --n-lh:     47;
+    --title-fs:  22;
+    --title-lh:  26;
+    --title-gap: 8;
+    --body-fs:  17;
+    --body-lh:  25;
+    --body-w:   330;
+    --cell-pb:  3;
+
+    padding-block: 48px;
+  }
+  .proc__panel { width: min(calc(var(--panel-w) * 1px), calc(100% - 40px)); }
+}
+
+/* ---- phone: one column, 01 → 04 ------------------------------------ *
+ * The lattice keeps its identity — the number still sits behind a ruled
+ * gutter, and a rule still closes every stage — but the row rules now
+ * belong to the cells, so they follow the real height of text that wraps
+ * differently at every width instead of a fixed track.
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 759px) {
+  .proc {
+    --panel-r:  20;
+    --pad-x:    14;
+    --num-col:  58;
+    --gut:      10;
+    --text-pad: 8;
+    --head-gap: 20;
+    --n-fs:     40;
+    --n-lh:     34;
+    --title-fs:  20;
+    --title-lh:  24;
+    --title-gap: 7;
+    --body-fs:  16;
+    --body-lh:  23;
+    --cell-pb:  0;
+
+    padding-block: 40px;
+  }
+  /*
+   * Solved rather than guessed: 0.0834 is the headline's own width-to-size
+   * ratio, so this is the largest size at which "IDEAS IN, RESULTS OUT."
+   * still fits the screen inside its gutters, at any phone width.
+   */
+  .proc__heading {
+    padding-inline: 16px;
+    font-size: clamp(21px, calc((100vw - 36px) * 0.0834), 38px);
+    line-height: 1.12;
+  }
+  .proc__panel { width: calc(100% - 24px); }
+
+  .proc__grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    padding-bottom: 18px;
+  }
+  .proc__cell:nth-child(1),
+  .proc__cell:nth-child(2),
+  .proc__cell:nth-child(3),
+  .proc__cell:nth-child(4) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .proc__cell { padding-block: 26px 22px; }
+  .proc__body { max-width: none; }
+
+  /* a single column has no second pair to divide, and the fixed-track
+     horizontals cannot follow text that wraps differently at every width —
+     the cells' own rules can */
+  .proc__v--c,
+  .proc__v--d,
+  .proc__h { display: none; }
+  .proc__cell:not(:last-child)::after { display: block; }
+}

@@ -167,11 +167,22 @@ reintroduce a `:root[data-theme='light']` block.
   see `src/hooks/useTheme.ts`). Every new section must use the colour tokens,
   never a hard-coded `#000` or `#fff`, so both themes keep working.
 - Sections in order: Nav · Hero · Companies · Selected Work · Statement ·
-  Selected experience · How I Work · Before You Ask · Footer. The closing
+  Ideas In, Results Out · Selected experience · Before You Ask · Footer.
+  The process section follows the statement directly, which is why the
+  statement is no longer held to `100svh` — that was leaving a third of a
+  screen of empty ground above its headline. The closing
   headline and the sticker collage are part of the footer panel now, not a
   section of their own.
 - Both headline lines are flat, solid `--c-fg`. No text-shadow, no filter, no
   duplicated glow layer — the design has no halo behind ANWURII.
+- The process grid's lattice is not a centre cross. What carries a rule is
+  the GUTTER: between a number and its text, and between the two rows — so
+  the lines come in close-set pairs at 178.4 / 195.4 and 325.6 / 350.8.
+  Every rule is positioned from the same tokens the grid tracks use, so a
+  rule cannot drift off the track it belongs to. Below 760 the row rules
+  move onto the cells themselves (`.proc__cell::after`), because a
+  fixed-height track cannot follow text that wraps differently at every
+  width.
 - The footer is one `Reveal` with `effect="none"`; every part of the panel
   staggers off `.is-in` beneath it, so the entrance is one sequence rather
   than six components each watching the viewport. The collage deals itself
@@ -220,8 +231,11 @@ reintroduce a `:root[data-theme='light']` block.
    from below, dividers wiping open, a staggered content row, the reference's
    broken-ring back-to-top mark, a scroll-driven headline sweep and a
    direction-aware navigation bar
-9. ⬜ Remaining: case study narrative content (blocked — see
-   ASSET-CHECKLIST.md), deeper a11y audit
+9. ✅ "How I Work" replaced by the "IDEAS IN, RESULTS OUT." process grid,
+   measured from its own reference, and moved to sit directly after the
+   statement
+10. ⬜ Remaining: case study narrative content (blocked — see
+    ASSET-CHECKLIST.md), deeper a11y audit
 
 Migrated from Vite to Next.js after milestone 3. The hero was rebuilt at
 milestone 5 against a second design; the first one (six interleaved words on a

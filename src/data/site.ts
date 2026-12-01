@@ -443,13 +443,12 @@ export const site = {
   },
 
   /*
-   * How I Work. Copy supplied verbatim with the brief; the headline keeps
-   * its two-line arrangement, so the break is part of the data.
+   * The process grid. Copy supplied verbatim with the brief, twice over —
+   * the four stages are word for word what the first version carried, so
+   * only the headline changed when the section was rebuilt.
    */
   process: {
-    heading: ['A CLEAR PATH FROM', 'IDEA TO LAUNCH.'],
-    intro:
-      'I start by understanding what you want to build and who it’s for. Explore ideas, design how it looks and works, and bring it to life.',
+    heading: 'IDEAS IN, RESULTS OUT.',
     stages: [
       {
         n: '01',
