@@ -1,153 +1,277 @@
+/* ------------------------------------------------------------------ *
+ * Footer — one rounded panel on the page's black.
+ *
+ * Every number is CSS px at the 1512 design frame, measured from the
+ * reference (2000 × 1165, so image px ÷ 1.32275):
+ *
+ *   panel        x 56..1943, y 56..1108  → inset 42, 1428 × 796, radius 20
+ *   panel fill   #070707 against the page's #000
+ *   content      divider x 138..1861 → 62 of padding, 1304 inside
+ *   headline     cap top 158, lines 158 and 250 → 69.6 pitch
+ *                "BETTER" #fefefe, the rest #999999
+ *   collage      x 445..1551 (837), top 438, cut by the divider at 655
+ *   divider 1    y 655 · divider 2 y 936 · both 1px, ~50% white
+ *   portrait     x 139..210, y 712..783 → 54.4 square at the content edge
+ *   socials      x 139..383, y 825..881 → 185.2 × 43.1, four 46.1 cells
+ *   back to top  x 982..1065, y 754..837 → 63.5, centred between dividers
+ *   "Write me"   right edge 1859, cap top 730
+ *   email chip   x 1471..1861, y 814..874 → 295.6 × 46.1, divider at 1797
+ *   credits      cap top 984, ~#878787
+ *
+ * The three panel colours live here rather than in tokens.css because
+ * nothing outside this footer uses them.
+ * ------------------------------------------------------------------ */
 .footer {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding-bottom: calc(73 * var(--u));
-}
-.footer__grid { z-index: 0; }
+  --panel:      #070707;   /* measured rgb(7,7,7) */
+  --chip:       #1e1e1e;   /* measured rgb(30,30,30) — bar, chip, button */
+  --chip-edge:  rgba(255, 255, 255, 0.07);
+  --foot-ease:  cubic-bezier(0.33, 1, 0.68, 1);
 
-.footer__inner {
-  position: relative;
-  z-index: 1;
-  width: calc(1304 * var(--u));
-  margin-inline: auto;
+  padding: calc(42 * var(--u));
 }
+
+.footer__panel {
+  background: var(--panel);
+  border-radius: calc(20 * var(--u));
+  padding: calc(60.8 * var(--u)) calc(62 * var(--u)) calc(75.1 * var(--u));
+  /* the collage is clipped by the divider, never by the panel's corners */
+  overflow: hidden;
+}
+
+/* ---- headline ------------------------------------------------------ */
+
+.footer__headline {
+  margin: 0;
+  text-align: center;
+  font-size: calc(55.5 * var(--u));
+  line-height: calc(69.6 * var(--u));
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--c-heading-gray);
+}
+.footer__hl-line { display: block; }
+/* the one white word; everything else stays muted */
+.footer__hl-lead { color: var(--c-fg); }
+
+/* ---- the collage --------------------------------------------------- *
+ * The box is shorter than the cards, so only their upper part shows and
+ * the divider below reads as the thing cutting them off.
+ * ------------------------------------------------------------------ */
+.footer__collage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: calc(88.8 * var(--u));
+  height: calc(164 * var(--u));
+  overflow: hidden;
+}
+
+.footer__card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: calc(162 * var(--u));
+  height: calc(190 * var(--u));
+  margin-inline: calc(-7.5 * var(--u));
+  border: calc(9 * var(--u)) solid #ffffff;
+  border-radius: calc(14 * var(--u));
+  background: #0a0a0a;
+  overflow: hidden;
+  /* rotate about the bottom centre, so the fan opens upward */
+  transform-origin: 50% 100%;
+  rotate: var(--rot, 0deg);
+  translate: 0 var(--drop, 0%);
+}
+
+/* sized by height, so the tall Figma mark and the square ones agree */
+.footer__card svg {
+  width: auto;
+  height: calc(124 * var(--u));
+  color: #ffffff;
+}
+
+/*
+ * The reference's Figma tile sits on a slate ground rather than black —
+ * it comes from that logo's own artwork, which was not supplied, so the
+ * card carries the colour instead.
+ */
+.footer__card--figma { background: #2e2f38; }
+
+/*
+ * The card is a centring grid, which stops `height: 100%` resolving — the
+ * image would keep its natural aspect, overflow, and leave `object-fit`
+ * nothing to crop. Taking it out of flow gives it a definite box.
+ */
+.footer__card--portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 14%;
+}
+
+/* ---- dividers ------------------------------------------------------ */
 
 .footer__rule {
   height: 1px;
   margin: 0;
   border: 0;
-  background: var(--c-hairline);
+  background: var(--c-rule);
 }
-.footer__rule--low { margin-top: calc(45.5 * var(--u)); }
 
-.footer__row {
+/* ---- the main row -------------------------------------------------- *
+ * Padding runs divider to divider, which is what lets the back-to-top
+ * button centre itself on the row with `top: 50%` and land exactly
+ * halfway between them, as the reference has it.
+ * ------------------------------------------------------------------ */
+.footer__main {
+  position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  gap: calc(40 * var(--u));
+  padding-block: calc(42.1 * var(--u)) calc(40.1 * var(--u));
 }
-.footer__row--top    { padding-top: calc(38 * var(--u)); }
-.footer__row--links  { padding-top: calc(23.6 * var(--u)); align-items: center; }
-.footer__row--credits{ padding-top: calc(26 * var(--u)); }
 
-/* ---- "More of Anwurii here…" ---- */
-.footer__more {
+.footer__left,
+.footer__right {
   display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.footer__left  { align-items: flex-start; gap: calc(31.8 * var(--u)); }
+/* 6 of lead-in puts "Write me here" on the reference's cap top, 509.5 */
+.footer__right { align-items: flex-end; gap: calc(44.2 * var(--u)); padding-top: calc(8 * var(--u)); }
+
+/* ---- "More of Anwurii here…" --------------------------------------- */
+
+.footer__more {
+  display: inline-flex;
   align-items: center;
-  gap: calc(22 * var(--u));
-  font-size: calc(21 * var(--u));
-  color: var(--c-fg-muted);
+  gap: calc(15.1 * var(--u));
+  font-size: calc(20 * var(--u));
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--c-fg);
+  text-decoration: none;
 }
 .footer__avatar {
-  width: calc(52 * var(--u));
-  height: calc(52 * var(--u));
-  border-radius: calc(12 * var(--u));
+  flex: 0 0 auto;
+  width: calc(54.4 * var(--u));
+  height: calc(54.4 * var(--u));
+  border: calc(3 * var(--u)) solid #ffffff;
+  border-radius: calc(9 * var(--u));
   object-fit: cover;
   object-position: 50% 18%;
-  background: var(--c-surface-2);
+  background: var(--chip);
 }
+a.footer__more:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; border-radius: 4px; }
 
-.footer__contact-label {
-  font-size: calc(21 * var(--u));
-  color: var(--c-fg-muted);
-  transition: color var(--dur-fast) var(--ease-out);
-}
-a.footer__contact-label:hover,
-a.footer__contact-label:focus-visible { color: var(--c-fg); }
-
-/* ---- back to top ----
- * Measured at y 3891.3, straddling the two footer rows, so it is taken out
- * of flow rather than stretching the row above it. */
-.footer__totop {
-  position: absolute;
-  left: 50%;
-  top: calc(72.9 * var(--u));
-  translate: -50% 0;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: calc(62 * var(--u));
-  height: calc(62 * var(--u));
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--c-surface) 78%, transparent);
-  border: 1px solid var(--c-hairline);
-  color: #aca8a8;
-  transition: background-color var(--dur-fast) var(--ease-out),
-              color var(--dur-fast) var(--ease-out),
-              border-color var(--dur-fast) var(--ease-out);
-}
-.footer__totop:hover,
-.footer__totop:focus-visible {
-  background: #262626;
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #ffffff;
-}
-.footer__totop svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); min-width: 17px; min-height: 17px; }
-
-/* ---- socials ---- */
+/* ---- socials ------------------------------------------------------- *
+ * One bordered bar of four equal cells, divided by hairlines rather than
+ * by gaps — the dividers are the cells' own left borders.
+ * ------------------------------------------------------------------ */
 .footer__socials {
   display: flex;
-  align-items: center;
-  border-radius: calc(12 * var(--u));
-  background: color-mix(in srgb, var(--c-surface) 72%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  height: calc(43.1 * var(--u));
+  border: 1px solid var(--chip-edge);
+  border-radius: calc(10 * var(--u));
+  background: var(--chip);
   overflow: hidden;
 }
-.footer__socials li { display: flex; }
-.footer__socials li + li { border-left: 1px solid rgba(128, 128, 128, 0.25); }
+.footer__socials li + li { border-left: 1px solid var(--chip-edge); }
 
 .footer__social {
   display: grid;
   place-items: center;
-  width: calc(47 * var(--u));
-  height: calc(42 * var(--u));
-  min-width: 44px;
-  min-height: 42px;
-  color: #aca8a8;
-  transition: color var(--dur-fast) var(--ease-out),
-              background-color var(--dur-fast) var(--ease-out);
+  width: calc(45.05 * var(--u));
+  height: 100%;
+  color: var(--c-fg);
 }
-.footer__social svg { width: calc(17 * var(--u)); height: calc(17 * var(--u)); min-width: 15px; min-height: 15px; }
-a.footer__social:hover,
-a.footer__social:focus-visible { color: #ffffff; background: #262626; }
-.footer__social--off { opacity: 0.5; }
+.footer__social svg { width: calc(19 * var(--u)); height: calc(19 * var(--u)); }
+.footer__social--off { opacity: 0.4; }
+.footer__social:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -3px; }
 
-/* ---- email chip ---- */
+/* ---- back to top --------------------------------------------------- */
+
+.footer__totop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: calc(63.5 * var(--u));
+  height: calc(63.5 * var(--u));
+  border: 1px solid var(--chip-edge);
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--c-fg);
+  cursor: pointer;
+}
+.footer__totop svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+.footer__totop:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; }
+
+/* ---- "Write me here" and the email chip ---------------------------- */
+
+.footer__write {
+  margin: 0;
+  font-size: calc(20 * var(--u));
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--c-fg);
+  text-decoration: none;
+}
+a.footer__write:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; border-radius: 3px; }
+
 .footer__chip {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: calc(14 * var(--u));
-  height: calc(46 * var(--u));
-  min-height: 44px;
-  padding-left: calc(20 * var(--u));
-  padding-right: calc(6 * var(--u));
-  border-radius: calc(12 * var(--u));
-  background: var(--c-surface);
+  display: inline-flex;
+  align-items: stretch;
+  height: calc(46.1 * var(--u));
+  border: 1px solid var(--chip-edge);
+  border-radius: calc(10 * var(--u));
+  background: var(--chip);
+  overflow: hidden;
 }
+
 .footer__email {
-  font-size: calc(19 * var(--u));
-  color: var(--c-fg-muted);
+  display: inline-flex;
+  align-items: center;
+  padding-inline: calc(15 * var(--u));
+  font-size: calc(16 * var(--u));
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--c-logo-ink);
+  text-decoration: none;
   white-space: nowrap;
 }
+
 .footer__copy {
   display: grid;
   place-items: center;
-  width: calc(40 * var(--u));
-  height: calc(36 * var(--u));
-  min-width: 40px;
-  min-height: 36px;
-  border-radius: calc(9 * var(--u));
-  color: var(--c-fg-muted);
-  transition: color var(--dur-fast) var(--ease-out),
-              background-color var(--dur-fast) var(--ease-out);
+  width: calc(47 * var(--u));
+  /* the hairline between the address and the control */
+  border-left: 1px solid var(--chip-edge);
+  background: transparent;
+  color: var(--c-logo-ink);
+  cursor: pointer;
 }
-.footer__copy:hover { color: var(--c-fg); background: #2a2a2a; }
+.footer__copy svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+.footer__copy:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -3px; }
 
+/*
+ * Confirmation sits above the chip rather than inside it, so nothing in
+ * the row changes width when the state flips.
+ */
 .footer__toast {
   position: absolute;
   right: 0;
@@ -156,37 +280,207 @@ a.footer__social:focus-visible { color: #ffffff; background: #262626; }
   border-radius: 8px;
   background: var(--c-fg);
   color: var(--c-bg);
-  font-size: 12px;
+  font-size: calc(14 * var(--u));
+  line-height: 1.2;
   white-space: nowrap;
+  pointer-events: none;
 }
 
-/* ---- credits ---- */
+/* ---- credits ------------------------------------------------------- */
 
-.footer__row--credits p {
-  font-size: calc(20.5 * var(--u));
-  color: var(--c-fg-muted);
+.footer__credits {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding-top: calc(29 * var(--u));
+}
+.footer__credits p {
+  margin: 0;
+  font-size: calc(20 * var(--u));
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--c-fg-dim);
+}
+.footer__credits p:last-child { text-align: right; }
+
+/* ---- motion -------------------------------------------------------- *
+ * One observer on the panel; everything below staggers off `.is-in`.
+ * Only `opacity`, `translate` and `rotate` move, so nothing reflows and
+ * the whole sequence composites.
+ *
+ * Declared inside no-preference, so reduced motion gets the finished
+ * footer with no travel and no stagger at all.
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .footer__headline,
+  .footer__rule,
+  .footer__main,
+  .footer__credits {
+    opacity: 0;
+    translate: 0 16px;
+    transition:
+      opacity 560ms var(--foot-ease) var(--d, 0ms),
+      translate 640ms var(--foot-ease) var(--d, 0ms);
+  }
+  /* the rules only fade; a 1px line sliding reads as a glitch */
+  .footer__rule { translate: none; transition: opacity 460ms var(--foot-ease) var(--d, 0ms); }
+
+  .footer__rule:nth-of-type(1) { --d: 300ms; }
+  .footer__main                { --d: 380ms; }
+  .footer__rule:nth-of-type(2) { --d: 460ms; }
+  .footer__credits             { --d: 520ms; }
+
+  .footer__panel.is-in .footer__headline,
+  .footer__panel.is-in .footer__rule,
+  .footer__panel.is-in .footer__main,
+  .footer__panel.is-in .footer__credits {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /*
+   * The cards rise into the fan from below the divider, outermost pair
+   * first and the portrait last, each keeping its own rotation because
+   * `rotate` is a separate property from `translate` and is never
+   * animated. The portrait travels a little further, which is what gives
+   * the centre of the composition its weight.
+   */
+  .footer__card {
+    opacity: 0;
+    translate: 0 calc(100% + 20px);
+    transition:
+      translate 720ms var(--foot-ease) calc(120ms + var(--step) * 80ms),
+      opacity 420ms var(--foot-ease) calc(120ms + var(--step) * 80ms);
+  }
+  .footer__card--portrait { translate: 0 calc(100% + 48px); }
+
+  .footer__panel.is-in .footer__card { opacity: 1; translate: 0 var(--drop, 0%); }
+
+  /* hover — all transform and colour, never layout */
+  .footer__more,
+  .footer__write,
+  .footer__social,
+  .footer__copy,
+  .footer__totop {
+    transition:
+      opacity 220ms var(--foot-ease),
+      color 220ms var(--foot-ease),
+      background-color 220ms var(--foot-ease),
+      scale 260ms var(--foot-ease);
+  }
 }
 
-/* ---- tablet ---- */
+/*
+ * Hover is guarded on a real pointer, so a tap on a touch screen cannot
+ * latch a lifted state. Colour and opacity are offered to everyone; the
+ * one transform is kept for visitors who have not asked for less motion.
+ */
+@media (hover: hover) and (pointer: fine) {
+  a.footer__more:hover { opacity: 0.78; }
+  a.footer__write:hover { opacity: 0.78; }
+  a.footer__social:hover { background: #2a2a2a; }
+  .footer__totop:hover { background: #2a2a2a; }
+  .footer__copy:hover { background: #2a2a2a; color: var(--c-fg); }
+  .footer__chip:hover { border-color: rgba(255, 255, 255, 0.14); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .footer__totop:hover { scale: 1.05; }
+}
+
+/* ---- tablet -------------------------------------------------------- */
+
 @media (max-width: 1023px) {
-  .footer__inner { width: auto; margin-inline: 32px; }
+  .footer { padding: 20px; }
+  .footer__panel { border-radius: 22px; padding: 44px 28px 48px; }
+  .footer__headline { font-size: clamp(28px, 5.4vw, 44px); line-height: 1.22; }
+  .footer__collage { margin-top: 44px; height: 112px; }
+  .footer__card {
+    width: 112px; height: 132px;
+    margin-inline: -4px;
+    border-width: 6px;
+    border-radius: 10px;
+  }
+  .footer__card svg { height: 84px; }
+
+  .footer__main { padding-block: 32px; gap: 24px; }
+  .footer__left { gap: 22px; }
+  .footer__right { gap: 20px; }
+  .footer__more { font-size: 17px; gap: 12px; }
+  .footer__avatar { width: 46px; height: 46px; border-width: 2px; border-radius: 8px; }
+  .footer__socials { height: 40px; }
+  .footer__social { width: 42px; }
+  .footer__social svg { width: 17px; height: 17px; }
+  .footer__totop { width: 54px; height: 54px; }
+  .footer__totop svg { width: 19px; height: 19px; }
+  .footer__write { font-size: 17px; }
+  .footer__chip { height: 42px; }
+  .footer__email { font-size: 14px; padding-inline: 13px; }
+  .footer__copy { width: 42px; }
+  .footer__copy svg { width: 17px; height: 17px; }
+  .footer__credits { padding-top: 26px; }
+  .footer__credits p { font-size: 15px; }
 }
 
-/* ---- mobile ---- */
+/* ---- phone --------------------------------------------------------- *
+ * The three zones stop sharing a line. The left group keeps the top-left,
+ * the contact group moves under it, and the back-to-top button leaves the
+ * centre for the right edge of the first row, where it cannot collide
+ * with the chip.
+ * ------------------------------------------------------------------ */
 @media (max-width: 759px) {
-  .footer { padding-bottom: 36px; }
-  .footer__inner { margin-inline: 20px; }
-  .footer__row { flex-wrap: wrap; gap: 16px; }
-  .footer__row--top { padding-top: 28px; }
-  .footer__row--links { padding-top: 22px; flex-direction: column; align-items: stretch; }
-  .footer__row--credits { padding-top: 22px; flex-direction: column; align-items: flex-start; gap: 6px; }
-  .footer__more { font-size: 14px; gap: 12px; order: 1; }
-  .footer__avatar { width: 36px; height: 36px; border-radius: 10px; }
-  .footer__contact-label { font-size: 14px; order: 3; }
-  .footer__totop { position: static; translate: none; order: 2; width: 44px; height: 44px; }
-  .footer__socials { align-self: flex-start; }
-  .footer__chip { height: 46px; padding-left: 14px; }
-  .footer__email { font-size: 13px; }
-  .footer__row--credits p { font-size: 13px; }
-  .footer__rule--low { margin-top: 26px; }
+  .footer { padding: 12px; }
+  .footer__panel { border-radius: 18px; padding: 34px 18px 32px; }
+  .footer__headline { font-size: clamp(25px, 8.2vw, 36px); line-height: 1.16; }
+
+  /*
+   * Sized in vw below 760 rather than in px. Five rotated cards plus the
+   * panel's own gutters do not fit a narrow phone at any fixed size — at
+   * 375 the outer two were sliced by the panel edge — and vw keeps the
+   * whole fan inside the panel all the way down to a 320 screen.
+   */
+  .footer__collage { margin-top: 30px; height: 16vw; }
+  .footer__card {
+    width: 16vw; height: 19vw;
+    margin-inline: -1vw;
+    border-width: 0.9vw;
+    border-radius: 1.8vw;
+  }
+  .footer__card svg { height: 11vw; }
+
+  .footer__main {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 26px 16px;
+    padding-block: 26px;
+  }
+  .footer__left { grid-column: 1; }
+  .footer__right { grid-column: 1 / -1; align-items: flex-start; gap: 14px; }
+
+  /* out of the centre and into the corner the first row leaves free */
+  .footer__totop {
+    position: static;
+    translate: none;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    width: 48px;
+    height: 48px;
+  }
+  .footer__totop svg { width: 18px; height: 18px; }
+
+  .footer__more { font-size: 16px; }
+  .footer__avatar { width: 42px; height: 42px; }
+  .footer__chip { width: 100%; }
+  .footer__email { flex: 1 1 auto; font-size: 13px; }
+
+  .footer__credits {
+    display: grid;
+    gap: 8px;
+    padding-top: 22px;
+  }
+  .footer__credits p { font-size: 14px; }
+  .footer__credits p:last-child { text-align: left; }
 }

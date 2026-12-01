@@ -15,7 +15,7 @@ type State = 'idle' | 'copied' | 'failed'
  */
 export function CopyEmail({ email }: { email: string }) {
   const [state, setState] = useState<State>('idle')
-  const addressRef = useRef<HTMLSpanElement>(null)
+  const addressRef = useRef<HTMLAnchorElement>(null)
   const timer = useRef<number | undefined>(undefined)
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -49,7 +49,10 @@ export function CopyEmail({ email }: { email: string }) {
 
   return (
     <div className="footer__chip">
-      <span className="footer__email" ref={addressRef}>{email}</span>
+      {/* the address opens a message; the control beside it copies */}
+      <a className="footer__email" href={`mailto:${email}`} ref={addressRef}>
+        {email}
+      </a>
       <button
         type="button"
         className="footer__copy"

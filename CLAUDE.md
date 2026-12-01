@@ -164,7 +164,9 @@ reintroduce a `:root[data-theme='light']` block.
   see `src/hooks/useTheme.ts`). Every new section must use the colour tokens,
   never a hard-coded `#000` or `#fff`, so both themes keep working.
 - Sections in order: Nav · Hero · Companies · Selected Work · Statement ·
-  Selected experience · How I Work · Before You Ask · Closing · Footer.
+  Selected experience · How I Work · Before You Ask · Footer. The closing
+  headline and the sticker collage are part of the footer panel now, not a
+  section of their own.
 - Both headline lines are flat, solid `--c-fg`. No text-shadow, no filter, no
   duplicated glow layer — the design has no halo behind ANWURII.
 - The company carousel's 80px spacing is a trailing margin on the item, never
@@ -189,7 +191,9 @@ reintroduce a `:root[data-theme='light']` block.
 6. ✅ Dark only (theme control and light theme removed), glow removed from
    ANWURII, highlight set to 28 / 34 on one line, skills ticker replaced by
    the company carousel
-7. ⬜ Remaining: case study narrative content (blocked — see
+7. ✅ Footer rebuilt as one rounded panel from its own reference: the
+   closing headline and collage folded in, measured to ±1px
+8. ⬜ Remaining: case study narrative content (blocked — see
    ASSET-CHECKLIST.md), deeper a11y audit
 
 Migrated from Vite to Next.js after milestone 3. The hero was rebuilt at

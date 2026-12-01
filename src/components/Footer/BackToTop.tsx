@@ -7,7 +7,12 @@ export function BackToTop() {
   const toTop = () => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
-    document.getElementById('top')?.focus?.()
+    /*
+     * preventScroll matters: <body id="top"> is not focusable, and without
+     * it the browser scrolls the focus target into view under the page's
+     * scroll-padding, which left the page 9px short of the top.
+     */
+    document.getElementById('top')?.focus?.({ preventScroll: true })
   }
 
   return (
