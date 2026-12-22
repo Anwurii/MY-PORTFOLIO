@@ -1,0 +1,406 @@
+/*
+ * The voice player.
+ *
+ * Measured from the About design at the 1512px frame: a 56 play button on
+ * the column's left edge, the waveform running to 942, and an 88 × 47 pill
+ * holding the avatar and the speed. The elapsed / total readout is the one
+ * thing here the design does not draw — it was drawn at rest, with nothing
+ * loaded and so nothing to time, and the brief asks for it. It appears
+ * only once a recording has reported its length, so the page as it loads
+ * is the design exactly.
+ */
+.vp {
+  --pu: var(--u);
+  position: relative;
+  margin-top: calc(21 * var(--pu));
+}
+
+/*
+ * 766 wide, not the column's 920. The design stops the row at the speed
+ * pill's right edge: play 296\u2013352, waveform 380\u2013942, pill
+ * 974\u20131062. The waveform takes the slack between them, so the elapsed
+ * readout can appear later without moving either end.
+ */
+.vp__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(28 * var(--pu));
+  width: calc(766 * var(--pu));
+  max-width: 100%;
+}
+
+.vp__row .vp__menu-wrap { margin-left: calc(4 * var(--pu)); }
+
+/* ------------------------------------------------------------- play/pause */
+
+.vp__play {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: calc(56 * var(--pu));
+  height: calc(56 * var(--pu));
+  padding: 0;
+  border: 0;
+  border-radius: 100px;
+  background: var(--c-fg);
+  color: #000;
+  cursor: pointer;
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 260ms ease,
+    opacity 200ms ease;
+}
+
+.vp__play svg {
+  width: calc(20 * var(--pu));
+  height: calc(20 * var(--pu));
+  translate: calc(1 * var(--pu)) 0;
+}
+
+/* the pause bars are centred; the play triangle needs its optical nudge */
+.vp__play[aria-label='Pause'] svg { translate: 0 0; }
+
+.vp__play:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------- the waveform */
+
+.vp__wave {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: calc(3.3 * var(--pu));
+  height: calc(56 * var(--pu));
+  min-width: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.vp__wave[aria-disabled='true'] { cursor: default; }
+
+.vp__bar {
+  flex: 1 1 0;
+  min-width: 1px;
+  height: calc(var(--h) * 48 * var(--pu));
+  border-radius: 1px;
+  background: var(--c-fg);
+  opacity: 0.34;
+  transition: opacity 180ms ease;
+}
+
+.vp__bar[data-on] { opacity: 1; }
+
+/* the tall thin tick the design draws at the edge of the waveform */
+.vp__head {
+  position: absolute;
+  top: calc(2 * var(--pu));
+  bottom: calc(2 * var(--pu));
+  left: clamp(0%, calc(var(--p) * 100%), 100%);
+  width: 1px;
+  background: var(--c-fg);
+  pointer-events: none;
+}
+
+.vp__wave:focus-visible {
+  outline: 2px solid var(--c-fg);
+  outline-offset: calc(6 * var(--pu));
+  border-radius: calc(4 * var(--pu));
+}
+
+/* ------------------------------------------------------------- the clock */
+
+.vp__time {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: calc(14 * var(--pu));
+  letter-spacing: calc(-0.2 * var(--pu));
+  color: var(--c-fg-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vp__time span { opacity: 0.6; }
+
+/* --------------------------------------------------------- the speed pill */
+
+.vp__menu-wrap { position: relative; flex: 0 0 auto; }
+
+.vp__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(9 * var(--pu));
+  height: calc(47 * var(--pu));
+  padding: 0 calc(21 * var(--pu)) 0 calc(5.5 * var(--pu));
+  border: 0;
+  border-radius: 100px;
+  background: #1e1e1e;
+  color: var(--c-fg);
+  cursor: pointer;
+  transition: background-color 220ms ease;
+}
+
+.vp__chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.vp__chip:not(:disabled):hover { background: #262626; }
+
+.vp__chip-face {
+  display: block;
+  width: calc(37 * var(--pu));
+  height: calc(37 * var(--pu));
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.vp__chip-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.vp__chip-rate {
+  font-size: calc(15 * var(--pu));
+  letter-spacing: calc(-0.3 * var(--pu));
+}
+
+/* ----------------------------------------------------------- the settings */
+
+/*
+ * Speed, volume and start-again live behind the pill rather than beside
+ * it. The brief asks for all three; the design has room for none of them,
+ * and the pill is already the control that shows the speed.
+ */
+.vp__menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10 * var(--pu));
+  z-index: 40;
+  width: calc(226 * var(--pu));
+  padding: calc(16 * var(--pu));
+  border: 1px solid var(--c-hairline, rgb(255 255 255 / 0.14));
+  border-radius: calc(16 * var(--pu));
+  background: #0b0b0b;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.6);
+}
+
+.vp__menu-title {
+  display: block;
+  margin: 0 0 calc(8 * var(--pu));
+  font-size: calc(13 * var(--pu));
+  letter-spacing: calc(0.3 * var(--pu));
+  text-transform: uppercase;
+  color: var(--c-fg-dim);
+}
+
+.vp__rates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--pu));
+  margin-bottom: calc(16 * var(--pu));
+}
+
+.vp__rate {
+  padding: calc(6 * var(--pu)) calc(10 * var(--pu));
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 100px;
+  background: transparent;
+  color: var(--c-fg-dim);
+  font-size: calc(13 * var(--pu));
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.vp__rate:hover { color: var(--c-fg); }
+
+.vp__rate[aria-pressed='true'] {
+  background: var(--c-fg);
+  border-color: var(--c-fg);
+  color: #000;
+}
+
+.vp__vol {
+  width: 100%;
+  margin: 0 0 calc(16 * var(--pu));
+  accent-color: #fff;
+}
+
+.vp__restart {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--pu));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-fg-dim);
+  font-size: calc(13 * var(--pu));
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.vp__restart:hover { color: var(--c-fg); }
+
+/* -------------------------------------------------------------- the state */
+
+/*
+ * Out of flow on purpose. It is a transient state \u2014 it says there is no
+ * recording yet \u2014 and the story's position should not depend on whether
+ * it is showing, or the page would reflow the day the audio lands.
+ */
+.vp__status {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin: calc(10 * var(--pu)) 0 0;
+  font-size: calc(14 * var(--pu));
+  letter-spacing: calc(-0.2 * var(--pu));
+  color: var(--c-fg-dim);
+}
+
+/* --------------------------------------------------------------- the dock */
+
+.vp--dock {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 60;
+  width: min(560px, calc(100vw - 32px));
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 100px;
+  background: rgb(10 10 10 / 0.86);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.55);
+  translate: -50% calc(100% + 40px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    translate 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 320ms ease,
+    visibility 0s linear 420ms;
+}
+
+.vp--dock.is-up {
+  translate: -50% 0;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s, 0s, 0s;
+}
+
+/* the dock is its own small scale, not the page's --u */
+.vp--dock .vp__row { --pu: 1px; gap: 12px; width: 100%; }
+.vp--dock .vp__row .vp__menu-wrap { margin-left: 0; }
+.vp--dock .vp__play { width: 38px; height: 38px; }
+.vp--dock .vp__play svg { width: 14px; height: 14px; }
+.vp--dock .vp__wave { height: 34px; gap: 2px; }
+.vp--dock .vp__bar { height: calc(var(--h) * 26px); }
+.vp--dock .vp__chip { height: 34px; padding: 0 10px 0 4px; gap: 7px; }
+.vp--dock .vp__chip-face { width: 26px; height: 26px; }
+.vp--dock .vp__chip-rate { font-size: 12px; }
+.vp--dock .vp__time { font-size: 12px; }
+.vp--dock .vp__time span { display: none; }
+
+.vp__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 100px;
+  background: transparent;
+  color: var(--c-fg-dim);
+  cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.vp__close:hover { color: var(--c-fg); background: rgb(255 255 255 / 0.08); }
+
+/* ---------------------------------------------------- back to the narration */
+
+.vp__now {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 100px;
+  background: rgb(10 10 10 / 0.9);
+  color: var(--c-fg);
+  font-size: 13px;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 180ms ease;
+}
+
+.vp__now:hover { background: rgb(26 26 26 / 0.95); }
+
+/* -------------------------------------------------------------- hover/calm */
+
+@media (hover: hover) and (pointer: fine) {
+  .vp__play:not(:disabled):hover {
+    transform: scale(1.05);
+    background: #f0f0f0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp__play,
+  .vp__bar,
+  .vp--dock,
+  .vp__now {
+    transition: none;
+  }
+
+  .vp__play:not(:disabled):hover { transform: none; }
+}
+
+/* ------------------------------------------------------------- responsive */
+
+@media (max-width: 1023px) {
+  .vp { --pu: 1px; margin-top: 22px; }
+  .vp__row { gap: 16px; width: 100%; }
+  .vp__play { width: 48px; height: 48px; }
+  .vp__play svg { width: 17px; height: 17px; }
+  .vp__wave { height: 46px; gap: 2px; }
+  .vp__bar { height: calc(var(--h) * 38px); }
+  .vp__chip { height: 40px; }
+  .vp__chip-face { width: 32px; height: 32px; }
+}
+
+/*
+ * Fewer bars on a narrow screen, not thinner ones.
+ *
+ * Each bar is flex: 1 1 0 with a 1px floor, so 96 of them plus their gaps
+ * have a minimum width of their own \u2014 around 240px. Below that the
+ * waveform cannot shrink any further and spills out of the row, which on
+ * the dock means bars running out through its rounded ends and under the
+ * close button. Dropping every other bar halves that floor and keeps the
+ * shape; the clip is a backstop for the widths in between.
+ */
+@media (max-width: 759px) {
+  .vp__row { gap: 12px; }
+  .vp__play { width: 44px; height: 44px; }
+  .vp__wave { height: 40px; gap: 1.5px; overflow: clip; }
+  .vp__bar { height: calc(var(--h) * 32px); }
+  .vp__bar:nth-child(2n) { display: none; }
+  .vp__time { display: none; }
+  .vp--dock { bottom: 14px; padding: 8px 10px; }
+  .vp--dock .vp__time { display: none; }
+  .vp--dock .vp__wave { height: 30px; }
+  .vp--dock .vp__bar { height: calc(var(--h) * 22px); }
+}
+
+/* and a quarter of them on the smallest screens */
+@media (max-width: 400px) {
+  .vp__bar:nth-child(4n + 3) { display: none; }
+}

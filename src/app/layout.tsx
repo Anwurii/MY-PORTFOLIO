@@ -15,7 +15,7 @@ import './globals.css'
  */
 const caveat = Caveat({
   subsets: ['latin'],
-  weight: ['500'],
+  weight: ['500', '700'],
   display: 'swap',
   variable: '--font-hand',
   fallback: ['Bradley Hand', 'Segoe Script', 'cursive'],

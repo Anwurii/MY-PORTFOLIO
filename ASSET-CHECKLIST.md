@@ -372,3 +372,48 @@ and the toggle still persists.
   is desaturated by the export — `--c-accent` is set to `#e6221f`.
 - `MY PORTFOLIO` — a stray empty 0-byte file at the project root. Left alone,
   almost certainly safe to delete.
+
+## The About page's voice recordings — NOT SUPPLIED
+
+The page, the player and the read-along are built and working. Four audio
+files and one set of timings are missing, and until they arrive the player
+renders as a disabled control saying so. Nothing else on the page depends
+on them.
+
+Drop the files anywhere under `public/` and name them in
+`site.about.audio`, which is the only place they are referenced:
+
+| Slot | Plays when | Config key |
+|---|---|---|
+| Morning greeting | 05:00 – 11:59, the visitor's own clock | `audio.greetings.morning` |
+| Afternoon greeting | 12:00 – 16:59 | `audio.greetings.afternoon` |
+| Evening greeting | 17:00 – 04:59 | `audio.greetings.evening` |
+| Main introduction | always, straight after the greeting | `audio.main` |
+
+The greeting slots are independent. One alone works — the other two stay
+null and those visitors simply start at the introduction. The introduction
+alone works too.
+
+Use `.m4a` (AAC) or `.mp3`: both play everywhere, and a spoken-word mono
+file at 64–96 kbps is a few hundred KB a minute. Nothing is fetched until
+the visitor presses play.
+
+### The read-along timings
+
+`site.about.cues` is a list of `{ id, t }`. `id` is the sentence's own
+handle — `p1s1` is the first sentence of the first paragraph, `p2s3` the
+third of the second — and `t` is **seconds into the main recording**, not
+into the combined timeline. That is deliberate: re-record a greeting at a
+different length and not one cue needs changing.
+
+There are 26 sentences, ids `p1s1` … `p11s1`. With `cues` null nothing is
+highlighted and everything else still works; the timings are not guessed
+from word counts, because a guess drifts and reads worse than no
+highlighting at all.
+
+### Also outstanding
+
+- **No video arrived** with the About brief. The interaction was built from
+  the supplied screen recording of adenekan.me/about — the inline player,
+  the dock that follows you down the page, the sentence highlight and the
+  "Now" control that reappears when you scroll away from the narration.

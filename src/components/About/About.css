@@ -1,0 +1,252 @@
+/*
+ * More about me.
+ *
+ * Measured from the About design, 928 × 2000 for the 1512px frame, so
+ * CSS = image px × 1.6293. Column 920 centred (296 → 1216), which is the
+ * left edge of the avatar, of the player and of every line of the story,
+ * and the right edge of the "Open to work" pill.
+ *
+ * Type is solved from measured WIDTHS, not cap heights — at this
+ * resolution antialiasing inflates ink by a fifth. "More about me –
+ * Anwurii" measures 340 across in the reference, which is 31px at no
+ * tracking (at the brief's -2px it would be 285). The story's first line
+ * measures 906, which is 24px at no tracking: 909.4 rendered. Both agree
+ * with every other section of the site — the references track at zero.
+ */
+.about {
+  --pu: var(--u);
+  --col: 920;
+
+  display: block;
+  width: calc(var(--col) * var(--pu));
+  margin: 0 auto;
+  padding-block: calc(192 * var(--pu)) calc(120 * var(--pu));
+}
+
+/* ------------------------------------------------------------- the head */
+
+.about__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(40 * var(--pu));
+}
+
+.about__who {
+  display: flex;
+  align-items: center;
+  gap: calc(19 * var(--pu));
+  min-width: 0;
+}
+
+.about__avatar {
+  flex: 0 0 auto;
+  display: block;
+  width: calc(86 * var(--pu));
+  height: calc(86 * var(--pu));
+  border-radius: 100px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+.about__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.about__names {
+  display: block;
+  min-width: 0;
+}
+
+.about__title {
+  margin: 0;
+  font-size: calc(31 * var(--pu));
+  line-height: calc(40 * var(--pu));
+  letter-spacing: calc(-0.2 * var(--pu));
+  font-weight: 400;
+  color: var(--c-fg);
+}
+
+.about__role {
+  margin: calc(2 * var(--pu)) 0 0;
+  font-size: calc(20 * var(--pu));
+  line-height: calc(28 * var(--pu));
+  letter-spacing: calc(-0.2 * var(--pu));
+  color: var(--c-heading-gray);
+}
+
+.about__open {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--pu));
+  margin: 0;
+  padding: 0 calc(26 * var(--pu));
+  height: calc(50 * var(--pu));
+  border-radius: 100px;
+  background: #1e1e1e;
+  font-size: calc(20 * var(--pu));
+  font-weight: 500;
+  letter-spacing: calc(-0.4 * var(--pu));
+  color: var(--c-fg);
+  white-space: nowrap;
+}
+
+.about__dot {
+  width: calc(9 * var(--pu));
+  height: calc(9 * var(--pu));
+  border-radius: 100px;
+  background: #34c759;
+}
+
+/* --------------------------------------------------- the handwritten note */
+
+/*
+ * The note sits between the name and the player, leaning up to the right
+ * the way the design draws it, and the arrow curls down out of its left
+ * end towards the play button. Both are decoration: the player carries the
+ * same sentence for assistive technology, so this is aria-hidden and is
+ * never read twice.
+ */
+/*
+ * 24.7px, solved from the reference's own ink: the sentence measures 492
+ * across there, and at 27 it rendered 539. The lean is -4deg, which is
+ * what reproduces the 51px the note's bounding ink occupies — at the -5
+ * the crop first suggested, a 492-wide line sweeps 43 and overruns it.
+ */
+.about__note {
+  position: relative;
+  margin: calc(31 * var(--pu)) 0 0 calc(40 * var(--pu));
+  font-family: var(--font-hand), 'Bradley Hand', cursive;
+  font-size: calc(24.7 * var(--pu));
+  line-height: 1.1;
+  color: var(--c-fg);
+  pointer-events: none;
+}
+
+.about__note-ink {
+  display: inline-block;
+  rotate: -4deg;
+  transform-origin: 0 100%;
+}
+
+.about__note-ink strong {
+  font-weight: 700;
+  font-style: italic;
+}
+
+.about__note-ink em {
+  font-style: normal;
+  text-decoration: underline;
+  text-underline-offset: calc(3 * var(--pu));
+  text-decoration-thickness: 1px;
+}
+
+.about__arrow {
+  position: absolute;
+  left: calc(-5 * var(--pu));
+  top: calc(7 * var(--pu));
+  width: calc(31 * var(--pu));
+  height: calc(36 * var(--pu));
+  color: #8a7bf5;
+}
+
+/* ------------------------------------------------------------- the story */
+
+/* the reference's first line of ink sits at 477; this lands it there */
+.about__story {
+  margin-top: calc(24.4 * var(--pu));
+}
+
+.about__p {
+  margin: 0 0 calc(21 * var(--pu));
+  font-size: calc(24 * var(--pu));
+  line-height: calc(44 * var(--pu));
+  letter-spacing: 0;
+  color: var(--c-fg);
+  text-wrap: pretty;
+}
+
+.about__p--gap {
+  margin-top: calc(23 * var(--pu));
+}
+
+/*
+ * Read-along. The spoken sentence is white and the rest of its paragraph
+ * steps back, which is what the reference recording shows: the paragraphs
+ * around it are untouched, so the page never looks like it is flashing.
+ * Colour only — nothing here moves, and nothing changes the line box, so
+ * following the narration can never reflow the text under the reader.
+ */
+.about__s {
+  transition: color 420ms ease;
+}
+
+.about__p.is-reading .about__s {
+  color: var(--c-fg-dim);
+}
+
+.about__p.is-reading .about__s.is-live {
+  color: var(--c-fg);
+}
+
+.about__sign {
+  margin: calc(34 * var(--pu)) 0 0;
+  font-family: var(--font-hand), 'Bradley Hand', cursive;
+  font-size: calc(30 * var(--pu));
+  line-height: 1.2;
+  color: var(--c-fg);
+}
+
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 1023px) {
+  .about {
+    --pu: 1px;
+    --col: auto;
+
+    width: auto;
+    max-width: 760px;
+    padding-inline: 32px;
+    padding-block: 150px 90px;
+  }
+
+  .about__title { font-size: 27px; line-height: 34px; }
+  .about__role { font-size: 17px; line-height: 24px; }
+  .about__open { font-size: 16px; height: 42px; padding-inline: 20px; }
+  .about__avatar { width: 68px; height: 68px; }
+  .about__p { font-size: 20px; line-height: 36px; }
+  .about__note { font-size: 23px; }
+}
+
+@media (max-width: 759px) {
+  .about {
+    padding-inline: 20px;
+    padding-block: 128px 72px;
+  }
+
+  /* the pill drops under the name rather than squeezing it */
+  .about__head {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .about__who { gap: 16px; }
+  .about__avatar { width: 58px; height: 58px; }
+  .about__title { font-size: 23px; line-height: 29px; }
+  .about__role { font-size: 15px; line-height: 21px; }
+  .about__open { font-size: 15px; height: 38px; padding-inline: 16px; }
+  /* the note wraps to two lines here, so it needs leading and less lean */
+  .about__note { margin-left: 4px; margin-top: 22px; font-size: 20px; line-height: 1.45; }
+  .about__note-ink { rotate: -2deg; }
+  .about__arrow { width: 22px; height: 26px; top: auto; bottom: calc(-16 * var(--pu)); left: -2px; }
+  .about__p { font-size: 18px; line-height: 32px; margin-bottom: 18px; }
+  .about__sign { font-size: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about__s { transition: none; }
+}

@@ -28,7 +28,7 @@ export interface NavLink {
   label: string
   /** in-page anchor, or null when the destination is not yet supplied */
   href: Unconfirmed<string>
-  kind: 'anchor' | 'file'
+  kind: 'anchor' | 'file' | 'page'
 }
 
 /** One handwritten note pinned to the hero. */
@@ -41,6 +41,25 @@ export interface Annotation {
   y: number
   /** degrees the note is written at */
   tilt: number
+}
+
+/** One paragraph of the About story, split into sentences for read-along. */
+export interface StoryParagraph {
+  id: string
+  /** sentences, in order; each one can carry a cue */
+  text: string[]
+  /** true where the design leaves a wider gap before this paragraph */
+  gap?: boolean
+}
+
+/**
+ * One cue: `id` is "<paragraph id>s<sentence number>", `t` is seconds into
+ * the MAIN recording. Deliberately not the combined timeline — a greeting
+ * can be re-recorded at a different length without touching any of these.
+ */
+export interface Cue {
+  id: string
+  t: number
 }
 
 /** One picture in the art carousel. */
@@ -155,7 +174,7 @@ export const site = {
    * only — so the words render as plain text rather than as a link to a 404.
    * Give me the route and this becomes a link with nothing else to change.
    */
-  aboutUrl: null as Unconfirmed<string>,
+  aboutUrl: '/about' as Unconfirmed<string>,
 
   /** The supplied résumé. See RESUME_URL above. */
   resumeUrl: RESUME_URL,
@@ -164,8 +183,8 @@ export const site = {
   navCta: 'Write me',
 
   nav: [
-    { label: 'About', href: '#intro', kind: 'anchor' },
-    { label: 'Projects', href: '#work', kind: 'anchor' },
+    { label: 'About', href: '/about', kind: 'page' },
+    { label: 'Projects', href: '/#work', kind: 'anchor' },
     /*
      * A plain link to the document, opened in a new tab. It is never marked
      * as the current page: it does not navigate the site, it opens a file.
@@ -205,6 +224,139 @@ export const site = {
       { src: '/images/art/art-17.jpg', alt: 'Events app screens in Figma, a listing beside its detail view' },
       { src: '/images/art/art-18.jpg', alt: 'Money transfer onboarding and sign-up screens open in Figma' },
     ] satisfies ArtItem[],
+  },
+
+  /*
+   * More about me.
+   *
+   * The copy is the design's own, transcribed from it word for word.
+   *
+   * `audio` is the one place the recordings are named. All four are null
+   * until the files are supplied, and the player renders as a disabled
+   * control saying so rather than pretending to have something to play.
+   *
+   * `cues` drives the read-along. Its times are seconds into the MAIN
+   * recording, never the combined timeline, so re-recording a greeting at
+   * a different length cannot invalidate a single one of them. Null until
+   * the timings exist, and with it null nothing is highlighted \u2014 no
+   * guessing from word counts.
+   */
+  about: {
+    title: 'More about me \u2013 Anwurii',
+    note: {
+      lead: 'you\u2019re now listening to ',
+      name: 'Anwurii.',
+      tail: ' let me know what you think',
+    },
+    sign: '\u2014 Anwurii',
+    listen: 'Listen to this page',
+    missing: 'The recording has not been supplied yet.',
+
+    audio: {
+      /** chosen by the visitor\u2019s own clock, never the server\u2019s */
+      greetings: {
+        morning: null as Unconfirmed<string>,
+        afternoon: null as Unconfirmed<string>,
+        evening: null as Unconfirmed<string>,
+      },
+      main: null as Unconfirmed<string>,
+      /*
+       * Bar heights 0\u20131 for the waveform, one per bar. Null until the
+       * recording exists, and until then the player draws a fixed pattern
+       * of its own \u2014 the same one on the server and in the browser, so
+       * it cannot cause a hydration mismatch.
+       */
+      peaks: null as Unconfirmed<number[]>,
+      /** morning 05:00\u201311:59, afternoon 12:00\u201316:59, evening the rest */
+      morningFrom: 5,
+      afternoonFrom: 12,
+      eveningFrom: 17,
+    },
+
+    cues: null as Unconfirmed<Cue[]>,
+
+    story: [
+      {
+        id: 'p1',
+        text: [
+          'I\u2019m Anwurii, a Designer Engineer with over five years of experience in product design.',
+          'My background is in marketing, which I studied in school, but my journey into the digital world took a slightly different direction.',
+        ],
+      },
+      {
+        id: 'p2',
+        text: [
+          'I\u2019ve always been fascinated by how things are made, particularly digital products.',
+          'How does an idea become a website or an application?',
+          'How do people bring all the different pieces together?',
+          'Why does one product look and feel different from another?',
+          'I found myself becoming more interested in the process behind these things, and that curiosity eventually led me to UI/UX and product design.',
+        ],
+      },
+      {
+        id: 'p3',
+        text: [
+          'I started learning, experimenting and finding my way around the craft.',
+          'The more I got into it, the more I enjoyed it.',
+          'What started as an interest gradually became something I wanted to get really good at.',
+          'I put a lot into learning, improving my eye for detail and understanding what makes a product work, both visually and functionally.',
+        ],
+      },
+      {
+        id: 'p4',
+        text: [
+          'Since then, I\u2019ve had the opportunity to work across different industries and businesses, designing products, solving problems and turning sometimes complicated requirements into experiences that feel simple and intuitive.',
+          'Every project has taught me something different, and I\u2019ve come to appreciate just how much thought goes into building something people enjoy using.',
+        ],
+      },
+      {
+        id: 'p5',
+        text: [
+          'Along the way, my interest in how products are made never really went away.',
+          'If anything, it grew.',
+          'I became increasingly curious about what happens beyond the design file, how interfaces are developed, how interactions come together and how the things I designed could become real, working products.',
+        ],
+      },
+      {
+        id: 'p6',
+        text: ['That curiosity is what gradually brought me into design engineering.'],
+      },
+      {
+        id: 'p7',
+        gap: true,
+        text: [
+          'These days, I enjoy bringing design and code together, working through ideas and taking them beyond the canvas.',
+          'I\u2019m interested in the entire process, from figuring out what needs to be built to refining the smallest details of the finished experience.',
+        ],
+      },
+      {
+        id: 'p8',
+        text: [
+          'I care about good design, but I also care about how things work.',
+          'The typography, the spacing, the interactions, the transitions and all those little details that might go unnoticed but make a difference.',
+        ],
+      },
+      {
+        id: 'p9',
+        text: [
+          'I\u2019m still learning, exploring and pushing myself to get better.',
+          'There\u2019s always something new to figure out, and I quite like that.',
+        ],
+      },
+      {
+        id: 'p10',
+        text: [
+          'Outside of work, I\u2019m drawn to taking on side quest, reading fictional books and creativity in different forms.',
+          'I enjoy good design, interesting ideas, discovering new things and spending time making things of my own.',
+        ],
+      },
+      {
+        id: 'p11',
+        text: [
+          'At the heart of it, I just enjoy creating things, understanding how they work and finding ways to make them better.',
+        ],
+      },
+    ] satisfies StoryParagraph[],
   },
 
   hero: {

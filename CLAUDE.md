@@ -2,8 +2,10 @@
 
 ## Scope
 
-**Homepage only.** The single route is `/`. Do not add About, case-study or
-other pages until the homepage is complete and approved.
+The homepage (`/`) and **`/about`**, plus the case-study routes under
+`/work/[slug]`. The homepage redesign is complete and approved, and the
+About page was commissioned with its own brief and reference. Do not add
+further pages without being asked.
 
 ## Design reference
 
@@ -42,6 +44,8 @@ shadows, sections or effects that are not in the reference.
   animation (`animation-timeline: view()`), and the navigation's
   hide-on-scroll uses `src/hooks/useScrollDirection.ts`
 - `next/image` for every bitmap. The hero portrait carries `priority`.
+- No audio library. The About page's player is two plain `HTMLAudioElement`s
+  over one virtual timeline, built in `VoicePlayer.tsx`.
 - `lucide-react` for UI icons; brand marks are inline SVG
 - Helvetica Neue via the local system stack — so it is the real face on
   macOS/iOS only and falls back to Arial elsewhere. **One** web font file
@@ -71,7 +75,7 @@ several search crawlers do not execute JavaScript.
 
 Keep it that way. Only these are `'use client'`, and only because they hold
 state or touch browser APIs: `Nav`, `Reveal`, `CopyEmail`, `CopyEmailLink`,
-`BackToTop`, `Art`, `Faq`, `ResumeModal`. Everything else is a server component — the company
+`BackToTop`, `Art`, `Faq`, `ResumeModal`, `VoicePlayer`. Everything else is a server component — the company
 carousel included, which is why it has no controls. Before adding
 `'use client'` to a section, check whether the interactive part can be split
 into a small leaf component instead.
@@ -253,6 +257,44 @@ reintroduce a `:root[data-theme='light']` block.
   reports its `width`/`height` ratio instead of the file's, the rows stop
   being identical, and the loop jumps.
 
+## The About page
+
+- Measured from a 928 x 2000 reference, so **CSS = image px x 1.6293**. The
+  column is 920 centred (296 -> 1216); the player row is 766 of it, stopping
+  at the speed pill, not the column edge.
+- Type is solved from measured widths as everywhere else: the title is 31px
+  and the story 24/44, both at zero tracking.
+- `site.about.audio` is the only place the recordings are named. All four
+  are null until supplied, and the player then renders disabled with a line
+  saying so rather than pretending to have something to play.
+- **Two audio elements, one virtual timeline.** `greeting` then `main`, with
+  the cursor being `t` in the first leg and `greetingLength + t` in the
+  second. Play, pause, seek, speed and volume all act on that cursor, never
+  on one file. The greeting's `ended` hands over to the introduction.
+- **Cue times are seconds into the MAIN recording**, never the combined
+  timeline. Re-record a greeting at a different length and no cue moves.
+  With `cues` null nothing is highlighted — the timings are never estimated
+  from word counts, because a guess drifts and reads worse than nothing.
+- The story is a **server component**. The player marks the spoken sentence
+  by putting a class on it, so eleven paragraphs of copy stay in the
+  prerendered HTML instead of being owned by a client component.
+- The spoken sentence goes white and only *its own paragraph's* other
+  sentences dim. Neighbouring paragraphs are untouched, which is what the
+  reference recording shows and what stops the page looking like it flashes.
+- Scroll-follow listens for `wheel`, `touchmove` and the navigation keys —
+  **never the `scroll` event**. Its own smooth scrolling fires that, so
+  following would switch itself off the instant it switched on.
+- The waveform's fallback bar heights are rounded to three decimals. `Math.sin`
+  is not required to be correctly-rounded, so Node and the browser disagree
+  in the last bits and React throws the prerendered page away.
+- Each bar is `flex: 1 1 0` with a 1px floor, so 96 of them have a minimum
+  width of their own. Below 760px every other bar is dropped, and below
+  400px three in four, or the waveform spills out of the dock's rounded ends.
+- The dock's settings panel lives **inside** `.vp__menu-wrap`. Both players
+  render the same panel, so the outside-click test is `closest('.vp__menu-wrap')`,
+  not a ref to one of them.
+- There is no `--c-muted` token. The dim one is `--c-fg-dim`.
+
 ## Milestones
 
 1. ✅ Setup, navigation, hero — measured against the 1512px frame, real
@@ -309,8 +351,14 @@ reintroduce a `:root[data-theme='light']` block.
 10. ✅ Before You Ask rebuilt from its own reference: centred heading, a
     4px-radius CTA, and four #070707 cards with a 16px radius, each rising
     from 56 below as the section arrives
-11. ⬜ Remaining: case study narrative content (blocked — see
-    ASSET-CHECKLIST.md), deeper a11y audit
+11. ✅ The About page (`/about`): the design's header, handwritten note,
+    voice player and eleven-paragraph story, with time-of-day greetings,
+    one continuous timeline across greeting and introduction, a dock that
+    follows the reader, and sentence-level read-along. The four recordings
+    and the cue timings are not supplied — see ASSET-CHECKLIST.md.
+12. ⬜ Remaining: the About page's recordings and cues, case study
+    narrative content (blocked — see ASSET-CHECKLIST.md), deeper a11y
+    audit
 
 Migrated from Vite to Next.js after milestone 3. The hero was rebuilt at
 milestone 5 against a second design; the first one (six interleaved words on a

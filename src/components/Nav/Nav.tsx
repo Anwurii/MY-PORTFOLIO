@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
 import { site, type NavLink } from '../../data/site'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
@@ -27,6 +29,7 @@ import './Nav.css'
 export function Nav() {
   const [open, setOpen] = useState(false)
   const scrolledAway = useScrollDirection()
+  const pathname = usePathname()
   const hidden = scrolledAway && !open
   const menuId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -71,6 +74,26 @@ export function Nav() {
     }
 
     const isFile = item.kind === 'file'
+
+    /*
+     * A `page` entry is a real route, so it goes through next/link and
+     * carries aria-current when the visitor is already on it. Everything
+     * else is a plain anchor.
+     */
+    if (item.kind === 'page') {
+      const here = pathname === item.href
+      return (
+        <Link
+          className={`${className}${here ? ' is-here' : ''}`}
+          href={item.href}
+          onClick={onNavigate}
+          aria-current={here ? 'page' : undefined}
+        >
+          {item.label}
+        </Link>
+      )
+    }
+
     return (
       <a
         className={className}

@@ -233,3 +233,13 @@ a.nav__panel-link:focus-visible { outline: 2px solid var(--c-focus); outline-off
 @media (min-width: 760px) {
   .nav__panel { display: none; }
 }
+
+/*
+ * The page the visitor is already on. The design shows "About" brighter
+ * than its neighbours while you are reading it; everything else in the bar
+ * is unchanged.
+ */
+.nav__link.is-here,
+.nav__panel-link.is-here {
+  color: var(--c-fg);
+}
