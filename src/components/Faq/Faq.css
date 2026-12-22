@@ -1,286 +1,220 @@
 /* ------------------------------------------------------------------ *
  * Before you ask.
  *
- * Measured from the supplied reference (2000 × 1431 for the 1512 CSS
- * frame, so image px ÷ 1.32275). CSS px at that frame:
+ * Measured from the redesign reference (514 × 2000 for the 1512 frame,
+ * so image px × 2.9416). CSS px at that frame:
  *
- *   heading     ink 489.9 wide, cap 41.2 — 57px bold at -0.07em, white
- *   CTA         194.3 × 52.9, radius 4, white on black, label 141.4 wide
- *   cards       1152.2 wide, 21 apart, fill #070707, radius 16
- *   card pad    33 block · 33.3 inline
- *   question    30px / 500 / no tracking, #a0a0a0
- *   answer      24px / 400 / 36 line height, white
- *   numeral     {NN} 72px bold, #444, clipped by the card's top-right
- *
- * The type sizes are solved from measured widths, not from cap heights.
- * "SO, WHAT DO YOU ACTUALLY DO?" measures 495.2 in the reference and
- * renders 496.1 at 30px / 500 with no tracking; "HOW DO WE START?" and
- * "HOW DO WE GET YOUR BEST WORK?" land within half a pixel on the same
- * setting, which is three independent strings agreeing. The answer is the
- * same: its first line measures 1066.0 there and renders 1065.1 at 24px.
- *
- * Not an accordion. The reference shows every answer open with no
- * disclosure control, so the cards are static.
+ *   heading    ink 406, cap top level with the first question's
+ *   pill       151 × 51, white, 47 below the heading
+ *   column     x 647..1449 → 802 wide, the experience list's own column
+ *   rows       63 apart closed, the sign at the right edge
+ *   answer     white box the full width of the column, 20 radius,
+ *              text inset 32, two lines on a 31.4 pitch
  * ------------------------------------------------------------------ */
 .faq {
-  --card-w:   1152.2;
-  --card-r:   16;      /* the brief's explicit value, and what the image measures */
-  --card-pt:  33;      /* padding above the question */
-  --card-pb:  33;      /* padding below the answer */
-  --card-pi:  33.3;    /* inline padding */
-  --card-gap: 21;
+  --pu:        var(--u);
 
-  --head-fs:  56;
-  --head-lh:  64.4;
-  --head-gap: 24.8;    /* puts the CTA's top 36.3 below the heading baseline */
+  --grid-w:    1386;   /* 62.7 .. 1449 */
+  --list-w:    802;
 
-  --q-fs:     30;
-  --q-lh:     36;
-  --q-gap:    5.7;     /* question baseline → first answer baseline = 39.5 */
+  --head-fs:   42;
+  --head-ls:   0;
+  --cta-w:     151;
+  --cta-h:     51;
+  --cta-gap:   47;
 
-  --a-fs:     24;
-  --a-lh:     36;
+  --q-fs:      22;
+  --row-h:     63;
+  --sign:      18;
 
-  --n-fs:     72;
-  --n-top:    -8.5;    /* lands the digits 1.5 below the card's top edge */
-  --n-right:  -6.8;    /* the closing brace runs off the card and is clipped */
+  --ans-fs:    20;
+  --ans-lh:    31.4;
+  --ans-pad:   21;   /* 2 lines at 31.4 + 2x21 = 104.8, reference 105 */
+  --ans-r:     20;
+  --ans-gap:   19;
 
-  --card-bg:  #070707;
-  --q-ink:    #a0a0a0;
-  --n-ink:    #444444;
-  --rise:     cubic-bezier(0.16, 1, 0.3, 1);
+  --rise: cubic-bezier(0.16, 1, 0.3, 1);
 
-  padding-block: calc(68.6 * var(--u)) calc(60 * var(--u));
-  text-align: center;
+  padding-block: calc(84 * var(--u)) calc(90 * var(--u));
 }
 
-/* ---- heading and CTA ----------------------------------------------- */
+.faq__grid {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--list-w) * var(--pu));
+  gap: calc(40 * var(--pu));
+  width: calc(var(--grid-w) * var(--pu));
+  margin-inline: auto;
+}
+
+/* ---- heading and the booking pill ----------------------------------- */
 
 .faq__heading {
-  margin: 0 0 calc(var(--head-gap) * var(--u));
-  font-size: calc(var(--head-fs) * var(--u));
-  line-height: calc(var(--head-lh) * var(--u));
-  letter-spacing: -0.0714em;
+  margin: 0;
+  font-size: calc(var(--head-fs) * var(--pu));
+  line-height: 1.12;
+  letter-spacing: calc(var(--head-ls) * var(--pu));
   font-weight: 700;
   text-transform: uppercase;
   color: var(--c-fg);
 }
+.faq__heading-lead { font-weight: 500; color: var(--c-heading-gray); }
 
-/*
- * The brief's 4px, which is also what the reference measures — not the
- * site's --r-btn. Everything else about the control is the shared .u-btn.
- */
-.faq__cta { border-radius: calc(4 * var(--u)); }
-
-/* ---- the cards ------------------------------------------------------ */
-
-.faq__list {
-  display: grid;
-  gap: calc(var(--card-gap) * var(--u));
-  width: calc(var(--card-w) * var(--u));
-  margin: calc(32.5 * var(--u)) auto 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-}
-
-/*
- * `clip` rather than `hidden`: it trims the numeral to the card's rounded
- * corners without making the card a scroll container.
- */
-.faq__item {
-  position: relative;
-  padding: calc(var(--card-pt) * var(--u)) calc(var(--card-pi) * var(--u))
-           calc(var(--card-pb) * var(--u));
-  border-radius: calc(var(--card-r) * var(--u));
-  background: var(--card-bg);
-  overflow: clip;
-}
-
-/*
- * The numeral is bigger than the room above the question, and that is the
- * point: it runs off the card's top and right edges and the card cuts it.
- */
-.faq__n {
-  position: absolute;
-  top: calc(var(--n-top) * var(--u));
-  right: calc(var(--n-right) * var(--u));
-  font-size: calc(var(--n-fs) * var(--u));
+.faq__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: calc(var(--cta-gap) * var(--pu));
+  min-width: calc(var(--cta-w) * var(--pu));
+  height: calc(var(--cta-h) * var(--pu));
+  padding-inline: calc(22 * var(--pu));
+  /* the brief's radius for every pill on the page */
+  border-radius: 100px;
+  background: var(--c-fg);
+  color: var(--c-bg);
+  font-size: calc(16 * var(--pu));
   line-height: 1;
-  letter-spacing: -0.01em;
-  font-weight: 700;
-  color: var(--n-ink);
-  pointer-events: none;
-  user-select: none;
-}
-
-.faq__q {
-  margin: 0 0 calc(var(--q-gap) * var(--u));
-  font-size: calc(var(--q-fs) * var(--u));
-  line-height: calc(var(--q-lh) * var(--u));
   letter-spacing: 0;
   font-weight: 500;
-  color: var(--q-ink);
+  white-space: nowrap;
+}
+.faq__cta--off { opacity: 0.45; cursor: not-allowed; }
+.faq__cta:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; }
+
+/* ---- the questions --------------------------------------------------- */
+
+.faq__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faq__q { margin: 0; }
+
+.faq__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24 * var(--pu));
+  width: 100%;
+  min-height: calc(var(--row-h) * var(--pu));
+  padding: 0;
+  text-align: left;
+  font-size: calc(var(--q-fs) * var(--pu));
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--c-heading-gray);
+  cursor: pointer;
+}
+.faq__trigger:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; border-radius: 4px; }
+
+/* one mark that becomes the other: the upright bar is what turns away */
+.faq__sign {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--sign) * var(--pu));
+  height: calc(var(--sign) * var(--pu));
+}
+.faq__sign-bar {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: currentColor;
+}
+.faq__sign-bar--v { rotate: 90deg; }
+.faq__item.is-open .faq__sign-bar--v { rotate: 0deg; }
+
+/*
+ * 0fr to 1fr: the row grows from nothing to exactly the content's own
+ * height with no measuring and no pixel value, so it is as smooth
+ * closing as opening and never jumps.
+ */
+.faq__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.faq__item.is-open .faq__panel { grid-template-rows: 1fr; }
+
+.faq__panel-inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .faq__a {
-  margin: 0;
-  font-size: calc(var(--a-fs) * var(--u));
-  line-height: calc(var(--a-lh) * var(--u));
+  margin: calc(var(--ans-gap) * var(--pu)) 0 calc(var(--ans-gap) * var(--pu));
+  padding: calc(var(--ans-pad) * var(--pu)) calc(32 * var(--pu));
+  border-radius: calc(var(--ans-r) * var(--pu));
+  background: #ffffff;
+  font-size: calc(var(--ans-fs) * var(--pu));
+  line-height: calc(var(--ans-lh) * var(--pu));
   letter-spacing: 0;
   font-weight: 400;
-  color: var(--c-fg);
+  color: #0a0a0a;
 }
 
-/* ---- the entrance --------------------------------------------------- *
- * One observer on the section; the heading, the CTA and the four cards
- * each rise from 56 below and settle, 80ms apart. Only `translate` and
- * `opacity` move, so nothing reflows, nothing overshoots — the easing has
- * both control points at 1 — and the settled state is the plain layout
- * with no transform left on anything.
- *
- * Declared inside no-preference, so reduced motion gets the section
- * already in place.
+/* ---- motion ----------------------------------------------------------- *
+ * The open and close, the sign turning, and the question brightening are
+ * all inside no-preference. With motion reduced the panel still opens and
+ * closes — it simply does it at once, which is the point.
  * ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
-  .faq__heading,
-  .faq__cta,
-  .faq__item {
-    opacity: 0;
-    translate: 0 56px;
-    transition:
-      opacity 640ms var(--ease-out) var(--d, 0ms),
-      translate 820ms var(--rise) var(--d, 0ms);
-  }
-  .faq__cta  { --d: 70ms; }
-  .faq__item { --d: calc(140ms + var(--i) * 80ms); }
-
-  .faq.is-in .faq__heading,
-  .faq.is-in .faq__cta,
-  .faq.is-in .faq__item {
-    opacity: 1;
-    translate: 0 0;
-  }
-
-  /*
-   * The shared button lifts on hover with `transform`; the entrance moves
-   * `translate`, a separate property, so the two compose instead of
-   * overwriting one another. Written out in full, and one step more
-   * specific than `.u-btn`, so neither the hover inherits the entrance's
-   * delay nor the base rule wins the cascade and drops `translate`.
-   */
-  .faq .faq__cta {
-    transition:
-      opacity 640ms var(--ease-out) var(--d, 0ms),
-      translate 820ms var(--rise) var(--d, 0ms),
-      transform var(--dur-fast) var(--ease-out);
-  }
+  .faq__panel { transition: grid-template-rows 420ms var(--rise); }
+  .faq__sign-bar--v { transition: rotate 320ms var(--rise); }
+  .faq__trigger { transition: color 200ms var(--ease-out); }
 }
 
-/* ---- tablet --------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .faq__trigger:hover { color: var(--c-fg); }
+  .faq__cta:hover { background: #e4e4e4; }
+}
+.faq__item.is-open .faq__trigger { color: var(--c-fg); }
+
+/* ---- tablet ------------------------------------------------------------ */
 
 @media (max-width: 1023px) {
   .faq {
-    --card-r:   16;
-    --card-pt:  26;
-    --card-pb:  26;
-    --card-pi:  24;
-    --card-gap: 16;
-    --q-fs:     22;
-    --q-lh:     27;
-    --q-gap:    4;
-    --a-fs:     17;
-    --a-lh:     25;
-    --n-fs:     52;
-    --n-top:    -6;
-    --n-right:  -5;
+    --pu:      1px;
+    --head-fs: 30;
+    --cta-w:   140;
+    --cta-h:   46;
+    --cta-gap: 22;
+    --q-fs:    18;
+    --row-h:   52;
+    --sign:    16;
+    --ans-fs:  16;
+    --ans-lh:  25;
+    --ans-pad: 18;
+    --ans-r:   16;
+    --ans-gap: 12;
 
-    padding-block: 56px 48px;
+    padding-block: 56px 60px;
   }
-  .faq__heading {
-    font-size: clamp(30px, 4.6vw, 44px);
-    line-height: 1.14;
-    margin-bottom: 20px;
+  .faq__grid {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    width: calc(100% - 40px);
   }
-  .faq__list {
-    width: min(calc(var(--card-w) * 1px), calc(100% - 48px));
-    margin-top: 26px;
-    gap: 16px;
-  }
-  .faq__item {
-    padding: calc(var(--card-pt) * 1px) calc(var(--card-pi) * 1px)
-             calc(var(--card-pb) * 1px);
-    border-radius: calc(var(--card-r) * 1px);
-  }
-  .faq__n {
-    top: calc(var(--n-top) * 1px);
-    right: calc(var(--n-right) * 1px);
-    font-size: calc(var(--n-fs) * 1px);
-  }
-  .faq__q {
-    margin-bottom: calc(var(--q-gap) * 1px);
-    font-size: calc(var(--q-fs) * 1px);
-    line-height: calc(var(--q-lh) * 1px);
-  }
-  .faq__a {
-    font-size: calc(var(--a-fs) * 1px);
-    line-height: calc(var(--a-lh) * 1px);
-  }
-  /*
-   * The shared .u-btn is sized in --u, which collapses it to a few dozen
-   * pixels on a small screen. This section's CTA gets a real size and a
-   * real touch target instead; nothing outside the section is affected.
-   */
-  .faq__cta {
-    width: 176px;
-    height: 46px;
-    border-radius: 4px;
-    font-size: 14px;
-    letter-spacing: 0.3px;
-  }
+  .faq__a { padding-inline: 20px; }
 }
 
-/* ---- phone ---------------------------------------------------------- *
- * The card keeps its 16 radius and its fill; only the room inside it and
- * the type come down, and the numeral shrinks so it never reaches the
- * question beneath it.
- * ------------------------------------------------------------------ */
+/* ---- phone -------------------------------------------------------------- */
 
 @media (max-width: 759px) {
   .faq {
-    /*
-     * The numeral drops below the question's first line here rather than
-     * sitting beside it: on a phone the questions use nearly the whole
-     * card, so there is no room to its left. Clearing it vertically keeps
-     * the numeral at full size and keeps the questions on one line.
-     */
-    --card-pt:  42;
-    --card-pb:  22;
-    --card-pi:  18;
-    --card-gap: 12;
-    --q-fs:     18;
-    --q-lh:     23;
-    --q-gap:    4;
-    --a-fs:     16;
-    --a-lh:     23;
-    --n-fs:     40;
-    --n-top:    -5;
-    --n-right:  -4;
+    --q-fs:    16;
+    --row-h:   48;
+    --sign:    14;
+    --ans-fs:  15;
+    --ans-lh:  23;
+    --ans-pad: 15;
+    --ans-r:   14;
 
-    padding-block: 44px 40px;
+    padding-block: 44px 48px;
   }
-  .faq__heading {
-    padding-inline: 16px;
-    /* the heading renders 8.748x its own size wide at this tracking, so
-       1/8.748 of the room left is the largest size that still fits */
-    font-size: clamp(22px, calc((100vw - 36px) * 0.1143), 40px);
-    line-height: 1.1;
-    margin-bottom: 16px;
-  }
-  .faq__list {
-    width: calc(100% - 24px);
-    margin-top: 22px;
-    gap: 12px;
-  }
-  .faq__cta { width: 184px; height: 48px; }
+  .faq__grid { width: calc(100% - 24px); gap: 20px; }
+  .faq__heading { font-size: clamp(21px, 6.6vw, 30px); }
+  .faq__a { padding-inline: 16px; }
 }

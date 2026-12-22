@@ -569,36 +569,44 @@ export const site = {
   /*
    * Before you ask.
    *
-   * Four cards, in the order the design reference sets: the reference shows
-   * exactly these four and renumbers them, so "How soon are you ready to
-   * start? — Yesterday" is not rendered. It is kept below rather than
-   * deleted; drop it back into the array and renumber to restore it.
+   * Five questions in the order the redesign brief sets, worded as it
+   * words them — sentence case now, not the caps the first design used.
+   * Every answer was already in the project; only the fifth question's
+   * wording changed ("How soon are you ready to start?" became "How soon
+   * can you start?"), so its answer carries over.
    *
-   *   { n: '02', q: 'HOW SOON ARE YOU READY TO START?', a: 'Yesterday' },
+   * An accordion, and the reference shows exactly one open at a time.
    */
   faq: {
-    heading: 'BEFORE YOU ASK\u2026',
-    cta: 'PUT ME TO WORK',
+    heading: { lead: 'BEFORE ', strong: 'YOU ASK\u2026' },
+    cta: 'Book Anwurii',
+    /** which question stands open when the page loads, by index */
+    openByDefault: 1,
     items: [
       {
         n: '01',
-        q: 'SO, WHAT DO YOU ACTUALLY DO?',
+        q: 'So, what do you actually do?',
         a: 'I turn \u201cwe have an idea\u201d into \u201cthis makes sense.\u201d That means figuring out the experience, designing the interface, and paying attention to all the little things people notice when they go wrong.',
       },
       {
         n: '02',
-        q: 'HOW DO WE START?',
+        q: 'How do we start?',
         a: 'Tell me what you have in mind and when you need it. We\u2019ll figure out the scope, timing, and whether we\u2019re a good fit.',
       },
       {
         n: '03',
-        q: 'HOW DO WE GET YOUR BEST WORK?',
+        q: 'How do we get your best work?',
         a: 'Give me context, honest feedback, and a clear goal. Tell me what feels off and why, I enjoy working through the answer together.',
       },
       {
         n: '04',
-        q: 'WHAT IF WE DISAGREE ON A DESIGN?',
+        q: 'What if we disagree on a design?',
         a: 'Let\u2019s put both ideas on the table. I\u2019ll explain my reasoning, listen to yours, and help us find out what works.',
+      },
+      {
+        n: '05',
+        q: 'How soon can you start?',
+        a: 'Yesterday',
       },
     ] satisfies FaqItem[],
   },

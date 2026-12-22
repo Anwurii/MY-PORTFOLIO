@@ -71,7 +71,7 @@ several search crawlers do not execute JavaScript.
 
 Keep it that way. Only these are `'use client'`, and only because they hold
 state or touch browser APIs: `Nav`, `Reveal`, `CopyEmail`, `CopyEmailLink`,
-`BackToTop`, `Art`. Everything else is a server component — the company
+`BackToTop`, `Art`, `Faq`, `ResumeModal`. Everything else is a server component — the company
 carousel included, which is why it has no controls. Before adding
 `'use client'` to a section, check whether the interactive part can be split
 into a small leaf component instead.
@@ -179,13 +179,12 @@ reintroduce a `:root[data-theme='light']` block.
   footer panel, not a section of their own.
 - Both headline lines are flat, solid `--c-fg`. No text-shadow, no filter, no
   duplicated glow layer — the design has no halo behind ANWURII.
-- Before You Ask is four static cards, not an accordion: the reference
-  shows every answer open and carries no disclosure control, so nothing in
-  it is clickable except the CTA. The braced numeral is deliberately
-  larger than the room above the question and runs off the card's top and
-  right edges, where `overflow: clip` cuts it. Below 760 the card's top
-  padding grows instead, so the numeral clears the question rather than
-  landing on top of it — a phone's questions use nearly the whole card.
+- Before You Ask IS an accordion now, one open at a time, which is what
+  the redesign's reference shows — it replaced the four static cards of
+  the design before it. The panel opens on a `grid-template-rows` 0fr →
+  1fr transition: no measuring, no pixel height, and as smooth closing as
+  opening. Every answer is in the server's HTML whether open or not, so
+  the page still reads whole without scripts.
 - The redesign's reference and its brief agree on type SIZES and disagree
   on TRACKING, three sections running. The reference is near zero
   everywhere; the brief asks for -2px and -4px, which run 15–20% narrow
@@ -258,6 +257,9 @@ reintroduce a `:root[data-theme='light']` block.
 4. ✅ Refinement pass: endless ticker, project links + case studies, FAQ
    hover, custom cursor, footer headline reveal, footer cards, real social
    links, perspective grid
+5f. ✅ Redesign, section 6 — Before You Ask rebuilt as the heading and
+    the booking pill on the left with a five-question accordion on the
+    right, one open at a time.
 5e. ✅ Redesign, section 5 — the white experience panel: the counting
     figure, the brand tile that follows the pointer, the five-row history
     and the pill. The company carousel and the statement came out here,
