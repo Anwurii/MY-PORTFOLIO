@@ -212,6 +212,11 @@ reintroduce a `:root[data-theme='light']` block.
 - The process cards animate whole. The brief asks for the number and the
   text to feel part of the card rather than to arrive separately, so
   nothing inside a card has its own transition.
+- The footer collage is NOT a symmetric fan. Its rotations are -11, 6, 0,
+  -7, 17 in CSS. The redesign brief gives 11, -6, 0, 7, -17, which are
+  Figma's: a positive angle turns anticlockwise there and clockwise in
+  CSS, so each is negated. Tracing the cards' top edges in the reference
+  measured -13.2, +4.3, 0, -8.5, +20.1, which settles it.
 - The footer is one `Reveal` with `effect="none"`; every part of the panel
   staggers off `.is-in` beneath it, so the entrance is one sequence rather
   than six components each watching the viewport. The collage deals itself
@@ -257,6 +262,9 @@ reintroduce a `:root[data-theme='light']` block.
 4. ✅ Refinement pass: endless ticker, project links + case studies, FAQ
    hover, custom cursor, footer headline reveal, footer cards, real social
    links, perspective grid
+5g. ✅ Redesign, section 7 — the footer keeps its composition and takes
+    the brief's rotations and 36px corners. That completes all seven
+    sections of the redesign.
 5f. ✅ Redesign, section 6 — Before You Ask rebuilt as the heading and
     the booking pill on the left with a five-question accordion on the
     right, one open at a time.

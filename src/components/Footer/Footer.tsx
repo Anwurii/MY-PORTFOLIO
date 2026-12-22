@@ -11,7 +11,14 @@ import './Footer.css'
  * The collage above the first divider.
  *
  * `rot` is the card's own rotation and `drop` pushes it down by a share of
- * its own height, so the fan keeps its shape at every card size.
+ * its own height, so the arrangement keeps its shape at every card size.
+ *
+ * The redesign brief gives the rotations as 11, -6, 0, 7, -17. Those are
+ * Figma's, where a positive angle turns anticlockwise; CSS turns the other
+ * way, so each one is negated here. Tracing the cards' top edges in the
+ * reference confirms it — measured -13.2, +4.3, 0, -8.5, +20.1 against the
+ * -11, +6, 0, -7, +17 below, and nothing like the brief's signs as written.
+ * It is not a symmetric fan: the outer two lean the same way.
  *
  * `step` is the entrance order and runs left to right, so the fan deals
  * itself out the way a hand of cards is laid down. `depth` is the stacking:
@@ -21,11 +28,11 @@ import './Footer.css'
  * first is not the card that sits furthest back.
  */
 const cards = [
-  { id: 'figma', mark: <Figma />, rot: -14, drop: 13, step: 0, depth: 0 },
-  { id: 'github', mark: <GitHub />, rot: -7, drop: 6, step: 1, depth: 1 },
+  { id: 'figma', mark: <Figma />, rot: -11, drop: 13, step: 0, depth: 0 },
+  { id: 'github', mark: <GitHub />, rot: 6, drop: 6, step: 1, depth: 1 },
   { id: 'portrait', mark: null, rot: 0, drop: 0, step: 2, depth: 2 },
-  { id: 'openai', mark: <OpenAI />, rot: 7, drop: 6, step: 3, depth: 1 },
-  { id: 'claude', mark: <Claude />, rot: 14, drop: 13, step: 4, depth: 0 },
+  { id: 'openai', mark: <OpenAI />, rot: -7, drop: 6, step: 3, depth: 1 },
+  { id: 'claude', mark: <Claude />, rot: 17, drop: 13, step: 4, depth: 0 },
 ]
 
 /**

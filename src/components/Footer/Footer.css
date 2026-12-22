@@ -127,11 +127,12 @@
   margin-inline: calc(-7.5 * var(--u));
   border: calc(9 * var(--u)) solid #ffffff;
   /*
-   * 30 on the outside; the 9 of border leaves the dark face an inner 21,
-   * which is what keeps the logo's corner and the frame's corner concentric
-   * rather than one squared off inside the other.
+   * 36 on the outside, the brief's figure; the 9 of border leaves the dark
+   * face an inner 27, which is what keeps the logo's corner and the
+   * frame's corner concentric rather than one squared off inside the
+   * other.
    */
-  border-radius: calc(30 * var(--u));
+  border-radius: calc(36 * var(--u));
   background: #0a0a0a;
   overflow: hidden;
   /* rotate about the bottom centre, so the fan opens upward */
@@ -572,7 +573,7 @@ a.footer__write:focus-visible .footer__write-text::after { scale: 1 1; }
     width: 112px; height: 132px;
     margin-inline: -4px;
     border-width: 6px;
-    border-radius: 21px;
+    border-radius: 25px;
   }
   .footer__card svg { height: 84px; }
 
@@ -617,7 +618,7 @@ a.footer__write:focus-visible .footer__write-text::after { scale: 1 1; }
     width: 16vw; height: 19vw;
     margin-inline: -1vw;
     border-width: 0.9vw;
-    border-radius: 3vw;
+    border-radius: 3.6vw;
   }
   .footer__card svg { height: 11vw; }
 
