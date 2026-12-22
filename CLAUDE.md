@@ -185,14 +185,15 @@ reintroduce a `:root[data-theme='light']` block.
   right edges, where `overflow: clip` cuts it. Below 760 the card's top
   padding grows instead, so the numeral clears the question rather than
   landing on top of it — a phone's questions use nearly the whole card.
-- The process grid's lattice is not a centre cross. What carries a rule is
-  the GUTTER: between a number and its text, and between the two rows — so
-  the lines come in close-set pairs at 178.4 / 195.4 and 325.6 / 350.8.
-  Every rule is positioned from the same tokens the grid tracks use, so a
-  rule cannot drift off the track it belongs to. Below 760 the row rules
-  move onto the cells themselves (`.proc__cell::after`), because a
-  fixed-height track cannot follow text that wraps differently at every
-  width.
+- The redesign's reference and its brief agree on type SIZES and disagree
+  on TRACKING, three sections running. The reference is near zero
+  everywhere; the brief asks for -2px and -4px, which run 15–20% narrow
+  and change where the copy breaks. Solve tracking from measured widths
+  and say so in the stylesheet, as Process.css does — the switch back is
+  always a couple of tokens.
+- The process cards animate whole. The brief asks for the number and the
+  text to feel part of the card rather than to arrive separately, so
+  nothing inside a card has its own transition.
 - The footer is one `Reveal` with `effect="none"`; every part of the panel
   staggers off `.is-in` beneath it, so the entrance is one sequence rather
   than six components each watching the viewport. The collage deals itself
@@ -238,6 +239,10 @@ reintroduce a `:root[data-theme='light']` block.
 4. ✅ Refinement pass: endless ticker, project links + case studies, FAQ
    hover, custom cursor, footer headline reveal, footer cards, real social
    links, perspective grid
+5c. ✅ Redesign, section 3 — "Ideas in, results out" rebuilt from the
+    lattice into four #070707 cards on a 1382.6 grid, each with its
+    numeral faint in the top corner and its text at the foot, and a
+    two-tone centred heading.
 5b. ✅ Redesign, section 2 — "A display of my art": the white 20px panel,
     the heading with its bold second half, two round controls, and an
     endless row of 605 × 549 framed cards that runs out of both panel

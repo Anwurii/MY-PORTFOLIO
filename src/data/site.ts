@@ -488,7 +488,9 @@ export const site = {
    * only the headline changed when the section was rebuilt.
    */
   process: {
-    heading: 'IDEAS IN, RESULTS OUT.',
+    /* two-tone, as the redesign reference sets it: the first half muted,
+       the second half white and bold */
+    heading: { lead: 'IDEAS IN, ', strong: 'RESULTS OUT' },
     stages: [
       {
         n: '01',
