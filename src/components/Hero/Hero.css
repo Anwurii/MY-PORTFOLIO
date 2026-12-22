@@ -1,378 +1,332 @@
 /* ------------------------------------------------------------------ *
  * Hero.
  *
- * Measured from design-reference/hero-reference-v2.webp (2000 × 1240 for a
- * 1512 CSS frame, so image px ÷ 1.32275 = CSS px). Every number below is
- * CSS px at that frame, written as calc(<n> * var(--u)).
+ * Composition measured from the supplied reference (514 × 2000 for the
+ * 1512 CSS frame, so image px × 2.9416). CSS px at that frame:
  *
- *   nav pill      651.7 × 76.4 at y 62.7            (Nav.css)
- *   "HEY, I’M"    ink from x 409.8, cap top 247.2, baseline 351.6
- *   portrait      151.2 × 189.0 at (960.9, 201.9), 4px radius
- *   "ANWURII"     ink from x 555.6, cap top 427.1, baseline 561.0
- *   highlight     centred, baseline 653.2
- *   introduction  x 64.3, three lines on a 48.4 pitch
- *   PUT ME TO WORK  252.1 × 63.2 at (1196.7, 770.4), 4px radius
- *   canvas        1512 × 937.5
+ *   content column   964, centred — 274 either side
+ *   avatar           79 circle at the column's left edge, 2 white ring
+ *   name             x 380 · "Open to work" x 1049..1238, 55 tall
+ *   paragraphs       indented 24.6 into the column, wrapping at 867
+ *   first baseline   y 338 · links sentence y 638
  *
- * The two headline sizes are the supplied Figma values (140 / 180 at -4px,
- * i.e. -0.0286em and -0.0222em). The export itself renders about 3% larger;
- * the supplied numbers win.
+ * Every type value is the brief's own spec, not a reading of the
+ * reference: at 514px wide a cap is three pixels tall, so nothing about
+ * the type could honestly be measured from it. Sizes, weights, line
+ * heights and the -2px tracking are gathered below.
  * ------------------------------------------------------------------ */
 .hero {
+  --col:      964;
+  --indent:   24.6;
+  --measure:  867;
+
+  --avatar:   79;
+  --name-fs:  30;
+  --name-lh:  46;
+  --role-fs:  20;
+
+  --otw-fs:   20;
+  --otw-px:   24;   /* the pill's side padding */
+  --otw-h:    55;
+
+  --body-fs:  24;
+  --body-lh:  42;
+  --para-gap: 56;
+
+  --note-fs:  20;
+
+  --ls:       -2;   /* the brief's tracking, shared by everything here */
+
   position: relative;
-  isolation: isolate;
+  padding-block: calc(206 * var(--u)) calc(152 * var(--u));
 }
 
 .hero__canvas {
   position: relative;
-  display: block;
-  width: calc(1512 * var(--u));
-  height: calc(937.5 * var(--u));
+  width: calc(var(--col) * var(--u));
   margin-inline: auto;
 }
 
-/* ---- headline ------------------------------------------------------ */
+/* ---- avatar, name, and "Open to work" ------------------------------ */
 
-.hero__head {
-  position: absolute;
-  left: calc(400.1 * var(--u));
-  top: calc(228.1 * var(--u));
-  margin: 0;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--c-fg);
+.hero__id {
+  display: flex;
+  align-items: center;
+  gap: calc(27 * var(--u));
 }
 
-/*
- * Each line is its own clip box and the ink rises out of it. The box is
- * padded — generously at the top and sides so a settled capital is never
- * shaved, and just enough at the bottom to clear the comma in "HEY," — and
- * the padding is cancelled by equal negative margins so none of it moves
- * the layout. Settled letters are therefore never clipped; only the travel
- * below the box is.
- */
-.hero__line {
-  display: block;
-  overflow: hidden;
-  padding: var(--pad-t) var(--pad-x) var(--pad-b);
-  margin: calc(-1 * var(--pad-t)) calc(-1 * var(--pad-x)) calc(-1 * var(--pad-b));
-}
-
-.hero__ink {
-  display: block;
-  white-space: nowrap;
-}
-
-.hero__line--1 {
-  --pad-t: calc(44 * var(--u));
-  --pad-x: calc(44 * var(--u));
-  --pad-b: calc(10 * var(--u));
-  font-size: calc(var(--fs-hero-1) * var(--u));
-  letter-spacing: -0.0286em;          /* -4px at 140 */
-}
-
-/*
- * The second line sits 24.35 below the first (a 209.4 baseline pitch) and
- * 156.6 in from it.
- *
- * No text-shadow, no filter, no duplicated layer: both lines are flat,
- * solid --c-fg. (An earlier pass read a halo behind ANWURII in the export
- * and reproduced it; the design has none.)
- */
-.hero__line--2 {
-  --pad-t: calc(58 * var(--u));
-  --pad-x: calc(58 * var(--u));
-  --pad-b: calc(12 * var(--u));
-  font-size: calc(var(--fs-hero-2) * var(--u));
-  letter-spacing: -0.0222em;          /* -4px at 180 */
-  margin-top: calc(24.35 * var(--u) - var(--pad-t));
-  margin-left: calc(156.6 * var(--u) - var(--pad-x));
-}
-
-/* ---- portrait ------------------------------------------------------ */
-
-.hero__portrait {
-  position: absolute;
-  left: calc(960.9 * var(--u));
-  top: calc(201.9 * var(--u));
-  width: calc(151.2 * var(--u));
-  height: calc(189 * var(--u));
-  overflow: hidden;
-  border-radius: calc(4 * var(--u));
+.hero__avatar {
+  flex: 0 0 auto;
+  width: calc(var(--avatar) * var(--u));
+  height: calc(var(--avatar) * var(--u));
+  border: calc(2 * var(--u)) solid var(--c-fg);
+  border-radius: 100px;
+  object-fit: cover;
+  object-position: 50% 16%;
   background: var(--c-surface-2);
 }
 
-.hero__portrait-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 0%;
-}
+.hero__who { min-width: 0; }
 
-/* ---- the rotating project highlight -------------------------------- */
-
-/*
- * A measured column, centred under the headline — not a band across the
- * viewport. 900 is the cap, with 24 of side padding inside it.
- *
- * At 28px three of the four entries set on one line there (Senta 815,
- * Kariiya 841, Remotah 862); "Jobtech Alliance" measures 1013 and takes
- * two. The grid reserves the two-line height for all of them, so the
- * rotation never moves anything around it.
- */
-.hero__hl {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(600 * var(--u));
-  display: grid;
-  place-items: center;
-  padding-inline: calc(24 * var(--u));
-  text-align: center;
-}
-
-/*
- * Every entry occupies the same grid cell, so the box is already as tall as
- * the longest sentence at any width. Nothing is measured, and a shorter
- * entry never collapses the line. `align-items: center` is what settles a
- * one-line entry in the middle of the two-line box rather than at its top.
- */
-.hero__hl-stack {
-  display: grid;
-  align-items: center;
-  width: 100%;
-  max-width: calc(var(--hl-w) * var(--u));
-  margin-inline: auto;
-}
-
-.hero__hl-item {
-  grid-area: 1 / 1;
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: calc(var(--fs-hl) * var(--u));
-  line-height: calc(var(--lh-hl) * var(--u));
-  letter-spacing: -0.005em;
-  opacity: 0;
-}
-.hero__hl-item.is-on { opacity: 1; }
-
-/* "At <mark> Company" is one unbreakable group, so the mark never strands */
-.hero__hl-lead { white-space: nowrap; }
-
-.hero__hl-mute { color: var(--c-fg-muted); }
-.hero__hl-co,
-.hero__hl-key {
-  color: var(--c-fg);
-  font-weight: 700;
-}
-
-.hero__hl-logo {
-  display: inline-block;
-  width: auto;
-  height: 0.96em;
-  max-width: 1.2em;
-  object-fit: contain;
-  vertical-align: -0.1em;
-  margin-inline: 0.2em 0.33em;
-}
-
-/* ---- introduction and call to action ------------------------------- */
-
-.hero__foot {
-  position: absolute;
-  left: calc(64 * var(--u));
-  right: calc(64 * var(--u));
-  bottom: calc(64.3 * var(--u));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(64 * var(--u));
-}
-
-.hero__lead {
-  margin: 0;
-  max-width: calc(var(--lead-w) * var(--u));
-  font-size: calc(var(--fs-lead) * var(--u));
-  line-height: calc(var(--lh-lead) * var(--u));
-  letter-spacing: var(--ls-lead);
+.hero__name {
+  font-size: calc(var(--name-fs) * var(--u));
+  line-height: calc(var(--name-lh) * var(--u));
+  letter-spacing: calc(var(--ls) * var(--u));
+  font-weight: 400;
   color: var(--c-fg);
 }
 
-/*
- * PUT ME TO WORK. Its own box rather than the site's .u-btn, because the
- * reference gives the hero a wider, squarer button than the one further
- * down the page.
- */
-.hero__cta {
-  flex: none;
+.hero__role {
+  font-size: calc(var(--role-fs) * var(--u));
+  line-height: 1.3;
+  letter-spacing: calc(var(--ls) * var(--u));
+  font-weight: 400;
+  color: var(--c-fg-dim);
+}
+
+.hero__open {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  justify-content: center;
-  width: calc(252.1 * var(--u));
-  height: calc(63.2 * var(--u));
-  border-radius: calc(4 * var(--u));
+  gap: calc(10 * var(--u));
+  margin-left: auto;
+  height: calc(var(--otw-h) * var(--u));
+  padding-inline: calc(var(--otw-px) * var(--u));
+  border-radius: 100px;
+  background: #1e1e1e;
+  font-size: calc(var(--otw-fs) * var(--u));
+  line-height: 1;
+  letter-spacing: calc(var(--ls) * var(--u));
+  font-weight: 500;
+  color: var(--c-fg);
+  white-space: nowrap;
+}
+
+.hero__dot {
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  border-radius: 50%;
+  background: #35a82f;
+}
+
+/* ---- the introduction and the sentence of links -------------------- */
+
+.hero__p {
+  margin-top: calc(var(--para-gap) * var(--u));
+  padding-left: calc(var(--indent) * var(--u));
+  max-width: calc((var(--measure) + var(--indent)) * var(--u));
+  font-size: calc(var(--body-fs) * var(--u));
+  line-height: calc(var(--body-lh) * var(--u));
+  letter-spacing: calc(var(--ls) * var(--u));
+  font-weight: 400;
+  color: var(--c-fg);
+}
+.hero__p:first-of-type { margin-top: calc(44 * var(--u)); }
+
+/*
+ * Every phrase of the sentence looks the same whether it is a link, the
+ * button that copies the address, or — until an About route exists — plain
+ * words. Only the underline says which ones do something.
+ */
+.hero__link {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: calc(4 * var(--u));
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--c-fg) 55%, transparent);
+  padding: 0;
+  cursor: pointer;
+}
+.hero__link--off { text-decoration: none; cursor: default; }
+a.hero__link:hover,
+button.hero__link:hover { text-decoration-color: var(--c-fg); }
+.hero__link:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 3px; border-radius: 3px; }
+
+/* the confirmation floats above the word, so the line never reflows */
+.hero__copy-wrap { position: relative; }
+.hero__toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  translate: -50% 0;
+  padding: 5px 10px;
+  border-radius: 8px;
   background: var(--c-fg);
   color: var(--c-bg);
-  font-size: calc(var(--fs-btn) * var(--u));
-  letter-spacing: calc(var(--ls-btn) * var(--u));
-  font-weight: 500;
-  text-decoration: none;
+  font-size: calc(14 * var(--u));
+  line-height: 1.2;
+  letter-spacing: 0;
   white-space: nowrap;
-  transition:
-    transform var(--dur-fast) var(--ease-out),
-    opacity var(--dur-fast) var(--ease-out);
+  pointer-events: none;
 }
-.hero__cta:hover { transform: translateY(-2px); opacity: 0.88; }
-.hero__cta:active { transform: translateY(0); }
-.hero__cta:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4px; }
-.hero__cta--off { opacity: 0.45; cursor: not-allowed; }
 
-/* ---- motion -------------------------------------------------------- *
- * The entrance plays once on load and is held at its first frame while the
- * opening intro is on screen, so the two sequences never overlap.
- *
- * Every animation fills `backwards`, never `both`: before its delay the
- * element shows the opening frame, and after it the element carries no
- * animated style at all. If animations never run — no support, a stalled
- * frame loop — the hero is simply there, which is the failure worth having.
+/* ---- the handwritten notes ----------------------------------------- *
+ * Pinned to the section, not the column: two of the three sit outside the
+ * text's own width, which is what keeps them reading as marks on the page
+ * rather than as part of the copy.
+ * ------------------------------------------------------------------ */
+.hero__notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero__note {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  display: block;
+  font-family: var(--font-hand), 'Bradley Hand', cursive;
+  font-size: calc(var(--note-fs) * var(--u));
+  line-height: 1.1;
+  letter-spacing: calc(var(--ls) * var(--u));
+  font-weight: 500;
+  white-space: nowrap;
+  rotate: var(--tilt);
+}
+.hero__note.is-cyan   { color: #4ed8c9; }
+.hero__note.is-green  { color: #43d65a; }
+.hero__note.is-orange { color: #ff7a4d; }
+
+.hero__note-ink { display: block; }
+
+/*
+ * Each mark points at the thing its note names, so each one is its own
+ * size and hangs off its own corner of the note: the first reaches down to
+ * the avatar, the second runs back across to the paragraph, the third
+ * curls up to the sentence of links above it.
+ */
+.hero__squiggle {
+  position: absolute;
+  width: calc(var(--sq-w) * var(--u));
+  rotate: calc(-1 * var(--tilt));
+  opacity: 0.9;
+}
+.hero__note--me    { --sq-w: 110; }
+.hero__note--work  { --sq-w: 240; }
+.hero__note--reach { --sq-w: 210; }
+
+.hero__note--me    .hero__squiggle { left: calc(22 * var(--u)); top: calc(100% + 2 * var(--u)); }
+.hero__note--work  .hero__squiggle { right: calc(14 * var(--u)); top: calc(100% + 4 * var(--u)); }
+.hero__note--reach .hero__squiggle { right: calc(100% + 4 * var(--u)); bottom: calc(-6 * var(--u)); }
+
+/* ---- entrance ------------------------------------------------------ *
+ * One rise, staggered down the column. It fills `backwards`, never
+ * `both`, so if animations never run the hero is simply there; and
+ * `.intro-active` holds it at its first frame while the opening sequence
+ * is still on screen, so the two never overlap.
  * ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
-  .hero__ink {
-    animation: hero-rise 820ms var(--ease-out) var(--d, 0ms) backwards;
+  .hero__id,
+  .hero__p,
+  .hero__note {
+    animation: hero-rise 820ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
-  .hero__line--2 .hero__ink { --d: 100ms; }
+  .hero__id                  { animation-delay: 60ms; }
+  .hero__p:nth-of-type(1)    { animation-delay: 150ms; }
+  .hero__p:nth-of-type(2)    { animation-delay: 230ms; }
+  .hero__contact             { animation-delay: 310ms; }
+  .hero__note--me            { animation-delay: 520ms; }
+  .hero__note--work          { animation-delay: 620ms; }
+  .hero__note--reach         { animation-delay: 720ms; }
 
-  .hero__portrait {
-    animation: hero-portrait 640ms var(--ease-out) 320ms backwards;
-  }
+  /* the notes are written at an angle, so they keep it the whole way */
+  .hero__note { animation-name: hero-rise-tilted; }
 
-  .hero__hl   { animation: hero-up 620ms var(--ease-out) 520ms backwards; }
-  .hero__lead { animation: hero-up 620ms var(--ease-out) 600ms backwards; }
-  .hero__cta  { animation: hero-up 620ms var(--ease-out) 680ms backwards; }
-
-  .intro-active .hero__ink,
-  .intro-active .hero__portrait,
-  .intro-active .hero__hl,
-  .intro-active .hero__lead,
-  .intro-active .hero__cta {
-    animation-play-state: paused;
-  }
-
-  /*
-   * The swap, timed off the recording: ~300ms, the outgoing line leaving
-   * upward under a blur while the incoming one arrives from below a beat
-   * later. The whole sentence moves as one.
-   */
-  .hero__hl-item {
-    transform: translateY(16px);
-    filter: blur(10px);
-    transition:
-      opacity 300ms var(--ease-out),
-      transform 300ms var(--ease-out),
-      filter 300ms var(--ease-out);
-  }
-  .hero__hl-item.is-on {
-    transform: none;
-    filter: blur(0);
-    transition-delay: 90ms;
-  }
-  .hero__hl-item.is-out {
-    transform: translateY(-16px);
-    filter: blur(10px);
-    transition-delay: 0ms;
-  }
+  html.intro-active .hero__id,
+  html.intro-active .hero__p,
+  html.intro-active .hero__note { animation-play-state: paused; }
 }
 
 @keyframes hero-rise {
-  from { transform: translateY(120%); }
+  from { opacity: 0; translate: 0 calc(28 * var(--u)); }
+  to   { opacity: 1; translate: 0 0; }
 }
-@keyframes hero-portrait {
-  from { opacity: 0; transform: translateY(16px) scale(0.98); }
-}
-@keyframes hero-up {
-  from { opacity: 0; transform: translateY(14px); }
+@keyframes hero-rise-tilted {
+  from { opacity: 0; translate: 0 calc(18 * var(--u)); }
+  to   { opacity: 1; translate: 0 0; }
 }
 
-/* ---- phone: the canvas gives way to a stack ------------------------ */
+/* ---- tablet -------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .hero {
+    --avatar:   66;
+    --name-fs:  26;
+    --name-lh:  34;
+    --role-fs:  17;
+    --otw-fs:   16;
+    --otw-h:    44;
+    --otw-px:   18;
+    --body-fs:  19;
+    --body-lh:  32;
+    --para-gap: 32;
+    --note-fs:  17;
+    --ls:       -0.9;
+
+    padding-block: 150px 64px;
+  }
+  .hero__canvas { width: auto; margin-inline: 24px; }
+  .hero__id { gap: 18px; }
+  .hero__avatar { width: 66px; height: 66px; border-width: 2px; }
+  .hero__name { font-size: 26px; line-height: 34px; letter-spacing: -0.9px; }
+  .hero__role { font-size: 17px; letter-spacing: -0.6px; }
+  .hero__open {
+    height: 44px;
+    padding-inline: 18px;
+    gap: 8px;
+    font-size: 16px;
+    letter-spacing: -0.6px;
+  }
+  .hero__dot { width: 8px; height: 8px; }
+  .hero__p {
+    margin-top: 32px;
+    padding-left: 0;
+    max-width: 62ch;
+    font-size: 19px;
+    line-height: 32px;
+    letter-spacing: -0.5px;
+  }
+  .hero__p:first-of-type { margin-top: 30px; }
+  .hero__link { text-underline-offset: 3px; }
+  /*
+   * The notes come off below the design frame. They are placed in the
+   * reference's own coordinates and point at things that are no longer
+   * where it put them, so under 1024 there is nothing for them to label.
+   */
+  .hero__notes { display: none; }
+}
+
+/* ---- phone --------------------------------------------------------- *
+ * The notes come off: at this width there is no margin for them to sit
+ * in, and laying them over the copy is worse than not having them.
+ * ------------------------------------------------------------------ */
 
 @media (max-width: 759px) {
-  .hero__canvas {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    width: auto;
-    height: auto;
-    padding: 124px 20px 56px;
+  .hero {
+    padding-block: 118px 48px;
   }
+  .hero__canvas { margin-inline: 20px; }
 
-  .hero__portrait {
-    position: static;
-    order: -1;
-    width: 104px;
-    height: 130px;
-    margin-bottom: 20px;
-  }
-
-  .hero__head {
-    position: static;
-    width: 100%;
-  }
-  .hero__line--1 {
-    --pad-t: 16px;
-    --pad-x: 16px;
-    --pad-b: 4px;
-    font-size: 53px;
-  }
-  .hero__line--2 {
-    --pad-t: 20px;
-    --pad-x: 20px;
-    --pad-b: 5px;
-    font-size: 68px;
-    margin-top: calc(6px - var(--pad-t));
-    margin-left: calc(0px - var(--pad-x));
-  }
-
-  .hero__hl {
-    position: static;
-    width: 100%;
-    margin-top: 30px;
-    padding-inline: 0;
-    text-align: left;
-    place-items: start;
-  }
-  .hero__hl-stack {
-    max-width: none;
-    margin-inline: 0;
-  }
-  .hero__hl-item {
-    font-size: 16px;
-    line-height: 23px;
-  }
-  /*
-   * At phone width the sentence has to wrap, so the "At <mark> Company"
-   * group gives up its nowrap — nothing is clipped and nothing overflows.
-   */
-  .hero__hl-lead { white-space: normal; }
-
-  .hero__foot {
-    position: static;
-    display: block;
-    width: 100%;
-    margin-top: 30px;
-  }
-  .hero__lead {
-    max-width: none;
-    font-size: 17px;
-    line-height: 26px;
-  }
-  .hero__cta {
-    width: 100%;
-    max-width: 280px;
-    height: 54px;
-    margin-top: 24px;
-    border-radius: 4px;
+  /* the status moves under the name rather than squeezing beside it */
+  .hero__id { flex-wrap: wrap; gap: 14px; }
+  .hero__avatar { width: 58px; height: 58px; }
+  .hero__name { font-size: 23px; line-height: 30px; }
+  .hero__role { font-size: 15px; }
+  .hero__open {
+    margin-left: 0;
+    order: 3;
+    height: 38px;
+    padding-inline: 14px;
     font-size: 14px;
-    letter-spacing: 0.3px;
   }
+  .hero__p {
+    margin-top: 26px;
+    font-size: 17px;
+    line-height: 29px;
+    letter-spacing: -0.4px;
+  }
+  .hero__p:first-of-type { margin-top: 26px; }
 }

@@ -43,8 +43,11 @@ shadows, sections or effects that are not in the reference.
   hide-on-scroll uses `src/hooks/useScrollDirection.ts`
 - `next/image` for every bitmap. The hero portrait carries `priority`.
 - `lucide-react` for UI icons; brand marks are inline SVG
-- Helvetica Neue via the local system stack — **no web font files**, so it is
-  the real face on macOS/iOS only and falls back to Arial elsewhere
+- Helvetica Neue via the local system stack — so it is the real face on
+  macOS/iOS only and falls back to Arial elsewhere. **One** web font file
+  exists: Caveat, loaded through `next/font/google` in `layout.tsx` and
+  used only by the hero's handwritten notes, which the redesign brief asks
+  for by name. Nothing else may add one.
 
 No backend, database, auth, CMS or paid service.
 
@@ -226,6 +229,14 @@ reintroduce a `:root[data-theme='light']` block.
 4. ✅ Refinement pass: endless ticker, project links + case studies, FAQ
    hover, custom cursor, footer headline reveal, footer cards, real social
    links, perspective grid
+5a. ✅ Redesign, section 1 — the new navigation (content-sized 100px pill,
+    1px white border, one 40 of spacing throughout) and the new hero
+    (avatar, name, "Open to work", two paragraphs, one sentence whose five
+    phrases are each their own control, three handwritten Caveat notes).
+    The old display headline and the rotating project highlight are gone;
+    `hero.headline` stays in the data because the open-graph card still
+    uses it. Measured from a 514 x 2000 reference, so composition came
+    from it and every type value from the brief's own spec.
 5. ✅ Second hero design: new nav (portrait avatar + "Write me"), two-line
    headline, rotating project highlight — measured against
    `design-reference/hero-reference-v2.webp`

@@ -1,10 +1,25 @@
 import type { Metadata, Viewport } from 'next'
+import { Caveat } from 'next/font/google'
 import { site } from '../data/site'
 import { SITE_URL, buildJsonLd, hasRealDomain } from '../lib/seo'
 import { introScript } from '../lib/intro'
 import { InlineScript } from '../components/InlineScript'
 import { Cursor } from '../components/Cursor/Cursor'
 import './globals.css'
+
+/*
+ * The one web font on the site, and only for the hero's handwritten notes —
+ * everything else is still the local Helvetica Neue stack. next/font puts
+ * the file on our own origin and reserves its metrics, so it costs no extra
+ * connection and shifts no layout.
+ */
+const caveat = Caveat({
+  subsets: ['latin'],
+  weight: ['500'],
+  display: 'swap',
+  variable: '--font-hand',
+  fallback: ['Bradley Hand', 'Segoe Script', 'cursive'],
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -79,7 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
      * attributes here (webcrx, data-lt-installed, cz-shortcut-listen …)
      * before React loads, and the intro script sets a class on <html>.
      */
-    <html lang="en" dir="ltr" suppressHydrationWarning>
+    <html lang="en" dir="ltr" className={caveat.variable} suppressHydrationWarning>
       <head>
         {/* Decides the intro before the hero has painted a frame. The
             replay flag is development-only. */}

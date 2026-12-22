@@ -17,7 +17,13 @@
   left: 50%;
   translate: -50% var(--nav-y);
   z-index: 50;
-  width: calc(var(--nav-w) * var(--nu));
+  /*
+   * Content-sized, so the brief's single 40 of spacing is exactly what
+   * separates the avatar, the links and the CTA. --nav-w (491) is the
+   * width the reference measures and the number to check the result
+   * against, not a width imposed on it.
+   */
+  width: max-content;
   max-width: calc(100vw - 32px);
 }
 
@@ -47,9 +53,10 @@
   align-items: center;
   height: calc(var(--nav-h) * var(--nu));
   /* --nav-inset is measured from the pill's OUTER edge */
+  gap: calc(var(--nav-gap) * var(--nu));
   padding-inline: calc((var(--nav-inset) - var(--nav-border)) * var(--nu));
   border: calc(var(--nav-border) * var(--nu)) solid var(--c-outline);
-  border-radius: calc(var(--nav-radius) * var(--nu));
+  border-radius: var(--nav-radius);
   background: color-mix(in srgb, var(--c-bg) 78%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -63,7 +70,7 @@
   width: calc(var(--avatar-size) * var(--nu));
   height: calc(var(--avatar-size) * var(--nu));
   overflow: hidden;
-  border-radius: calc(var(--avatar-radius) * var(--nu));
+  border-radius: var(--avatar-radius);
   background: var(--c-surface-2);
 }
 .nav__avatar img {
@@ -82,11 +89,9 @@
  */
 .nav__links {
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   align-items: center;
-  justify-content: flex-start;
-  margin-left: calc(107 * var(--nu));
-  gap: calc(var(--nav-link-gap) * var(--nu));
+  gap: calc(var(--nav-gap) * var(--nu));
 }
 
 /*
@@ -99,6 +104,8 @@
   display: inline-block;
   font-size: calc(var(--fs-nav) * var(--nu));
   line-height: 1.2;
+  letter-spacing: calc(var(--ls-nav) * var(--nu));
+  font-weight: 400;
   color: var(--c-fg);
   transition:
     opacity var(--dur-fast) var(--ease-out),
@@ -136,12 +143,12 @@ a.nav__link:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 4
   gap: calc(8 * var(--nu));
   width: calc(var(--nav-btn-w) * var(--nu));
   height: calc(var(--nav-btn-h) * var(--nu));
-  border-radius: calc(var(--nav-btn-radius) * var(--nu));
+  border-radius: var(--nav-btn-radius);
   background: var(--c-surface);
   color: var(--c-fg);
-  font-size: calc(17 * var(--nu));
+  font-size: calc(var(--fs-nav) * var(--nu));
   line-height: 1.2;
-  letter-spacing: calc(-0.2 * var(--nu));
+  letter-spacing: calc(var(--ls-nav) * var(--nu));
   font-weight: 500;
   white-space: nowrap;
   transition:
@@ -213,14 +220,14 @@ a.nav__panel-link:focus-visible { outline: 2px solid var(--c-focus); outline-off
   .nav--away { --nav-y: calc(-100% - 16px); }
   .nav__bar {
     height: 60px;
-    border-width: 2px;
-    border-radius: 18px;
+    border-width: 1px;
+    border-radius: 100px;
     padding-inline: 10px;
     justify-content: space-between;
   }
   .nav__links, .nav__actions { display: none; }
   .nav__toggle { display: grid; }
-  .nav__avatar { width: 40px; height: 40px; border-radius: 12px; }
+  .nav__avatar { width: 40px; height: 40px; border-radius: 100px; }
 }
 
 @media (min-width: 760px) {

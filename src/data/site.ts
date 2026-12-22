@@ -31,6 +31,18 @@ export interface NavLink {
   kind: 'anchor' | 'file'
 }
 
+/** One handwritten note pinned to the hero. */
+export interface Annotation {
+  id: string
+  text: string
+  tone: 'cyan' | 'green' | 'orange'
+  /** position in the hero box, as a percentage */
+  x: number
+  y: number
+  /** degrees the note is written at */
+  tilt: number
+}
+
 /** One company in the carousel under the hero. */
 export interface Company {
   id: string
@@ -82,21 +94,6 @@ export interface ExperienceEntry {
   caseStudySlug: Unconfirmed<string>
 }
 
-/** One rotating project highlight in the hero. */
-export interface Highlight {
-  id: string
-  /** Company name — white, bold, directly after the mark. */
-  company: string
-  /** The company’s own supplied mark. */
-  logo: string
-  /** Connecting text before the outcome. Muted. */
-  lead: string
-  /** The outcome the sentence lands on. White, bold. */
-  key: string
-  /** Connecting text after the outcome. Muted. */
-  tail: string
-}
-
 export interface ProcessStage {
   n: string
   title: string
@@ -142,6 +139,16 @@ export const site = {
    */
   email: 'alabiamazingrace3@gmail.com' as Unconfirmed<string>,
 
+  /** The booking page, supplied with the redesign brief. */
+  calUrl: 'https://cal.com/anwurii' as Unconfirmed<string>,
+
+  /*
+   * "More about me". There is no About route yet — the project is homepage
+   * only — so the words render as plain text rather than as a link to a 404.
+   * Give me the route and this becomes a link with nothing else to change.
+   */
+  aboutUrl: null as Unconfirmed<string>,
+
   /** The supplied résumé. See RESUME_URL above. */
   resumeUrl: RESUME_URL,
 
@@ -159,70 +166,63 @@ export const site = {
   ] satisfies NavLink[],
 
   hero: {
-    /**
-     * Two headline lines, exactly as the design breaks them. Sizes and
-     * tracking are the supplied Figma values — see hero.type in tokens.css.
+    /*
+     * These two lines are now the open-graph card's only; the page itself
+     * no longer carries a display headline. Changing them changes the card.
      */
     headline: { first: 'HEY, I\u2019M', second: 'ANWURII' },
     portraitAlt: 'Anwurii, a product designer, looking straight at the camera',
 
-    /** Supplied with the brief and kept verbatim. */
-    intro:
-      'I\u2019m a product designer with 5+ years of experience turning complex ideas into products people can use with ease. I work with startups and growing teams, from the first idea to the final design.',
-    cta: 'PUT ME TO WORK',
+    title: 'Product Designer',
+    openToWork: 'Open to work',
+
+    /** Supplied with the redesign brief and kept verbatim. */
+    paragraphs: [
+      'An engineer at heart, a designer by craft. I turn ideas into digital experiences that look considered, feel intuitive, and work beautifully.',
+      'I design and build websites and products for startups and ambitious businesses. Always open to interesting projects.',
+    ],
 
     /*
-     * The rotating project highlight.
-     *
-     * One entry is one complete sentence; it changes as a whole, never word
-     * by word. `lead` and `tail` are the connecting text (muted) and `key`
-     * is the outcome (white), which is only a decision about which span of
-     * the approved sentence carries the emphasis — no wording is added.
-     *
-     * The order is the one supplied with the brief. WordHabit is
-     * deliberately absent from this rotation. The sentences are the short
-     * second set, supplied verbatim — three of the four set on one line
-     * inside the 900 container at 28px.
-     *
-     * The marks are the owner’s own supplied files. "Kariiya" keeps the
-     * spelling used by the Behance project and by Selected work and
-     * Selected experience, rather than the brief’s shorter "Kariya".
+     * The contact sentence, supplied verbatim and split so that each action
+     * is its own control. The connecting words are data too, so the whole
+     * sentence reads as one piece of copy rather than being assembled out
+     * of fragments in the markup.
      */
-    highlightsLabel: 'Project highlights',
-    highlights: [
-      {
-        id: 'senta',
-        company: 'Senta',
-        logo: '/images/logos/senta.png',
-        lead: ', I helped cut onboarding drop-off from ',
-        key: '68% to 41%',
-        tail: '.',
-      },
-      {
-        id: 'kariiya',
-        company: 'Kariiya',
-        logo: '/images/logos/kariiya.png',
-        lead: ', I designed an ',
-        key: 'AI job-search assistant',
-        tail: ' from scratch.',
-      },
-      {
-        id: 'remotah',
-        company: 'Remotah',
-        logo: '/images/logos/remotah.png',
-        lead: ', I designed how freelancers ',
-        key: 'find work and get paid',
-        tail: '.',
-      },
-      {
-        id: 'jobtech',
-        company: 'Jobtech Alliance',
-        logo: '/images/logos/jobtech-alliance.png',
-        lead: ', I redesigned the website and its ',
-        key: 'reusable components',
-        tail: '.',
-      },
-    ] satisfies Highlight[],
+    contact: {
+      lead: 'You can ',
+      call: 'book a 15-min call',
+      beforeTwitter: ', find me on ',
+      twitter: 'Twitter',
+      and: ' and ',
+      linkedin: 'LinkedIn',
+      beforeEmail: ', or copy ',
+      email: 'my email',
+      beforeAbout: '. ',
+      about: 'More about me',
+      end: '.',
+      copied: 'Email copied!',
+      copyFailed: 'Could not copy \u2014 the address is selected.',
+    },
+
+    /*
+     * The three handwritten notes.
+     *
+     * THE WORDS ARE NOT CONFIRMED. The supplied reference is 514px wide,
+     * which leaves each note about twenty pixels across \u2014 far too small to
+     * read. These are my best reading of the shapes, and the colours are
+     * the strokes' measured values opened back up from their blend with
+     * black. Send the words, or a 2000px export, and only this array
+     * changes.
+     *
+     * x/y are CSS px at the 1512 frame, measured from the reference: the
+     * notes sit outside the text column, so they are placed against the
+     * section rather than against the copy.
+     */
+    annotations: [
+      { id: 'me', text: 'that\u2019s me', tone: 'cyan', x: 176, y: 97, tilt: -20 },
+      { id: 'work', text: 'what I do', tone: 'green', x: 1283, y: 292, tilt: -24 },
+      { id: 'reach', text: 'reach me', tone: 'orange', x: 487, y: 733, tilt: -10 },
+    ] satisfies Annotation[],
   },
 
   /*
