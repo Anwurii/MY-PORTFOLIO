@@ -1,0 +1,210 @@
+/* ------------------------------------------------------------------ *
+ * A display of my art.
+ *
+ * Measured from the redesign reference (514 × 2000 for the 1512 frame,
+ * so image px × 2.9416). CSS px at that frame:
+ *
+ *   panel      x 20.6..1488.4 → 1470 wide, inset 21, 20 radius, white
+ *   heading    cap top 56 below the panel, inset 40
+ *   controls   two 56 circles, 6 apart, 40 in from the right
+ *   cards      605 × 549, 26 apart, running out of both panel edges
+ *   below      34 of white under the row
+ *
+ * Only one card is fully inside the panel in the reference, which is what
+ * fixes the card size: the ones either side of it are cut by the panel's
+ * edges, and that is the point — the row has to look like it carries on
+ * past them.
+ * ------------------------------------------------------------------ */
+.art {
+  --panel-w:  1470;
+  --panel-r:  20;
+  --pad-x:    40;
+  --pad-top:  56;
+  --pad-bot:  34;
+
+  --card-w:   605;
+  --card-h:   549;
+  --card-gap: 26;
+  --card-r:   24;
+  --frame:    8;
+
+  --head-fs:  42;
+  --btn:      56;
+
+  padding-top: calc(12 * var(--u));
+}
+
+.art__panel {
+  width: calc(var(--panel-w) * var(--u));
+  margin-inline: auto;
+  padding-bottom: calc(var(--pad-bot) * var(--u));
+  border-radius: calc(var(--panel-r) * var(--u));
+  background: #ffffff;
+  /* `clip`, not `hidden`: the row inside is the scroll container, and the
+     panel must not become one too */
+  overflow: clip;
+}
+
+/* ---- heading and controls ------------------------------------------ */
+
+.art__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding: calc(var(--pad-top) * var(--u)) calc(var(--pad-x) * var(--u))
+           calc(34 * var(--u));
+}
+
+.art__heading {
+  font-size: calc(var(--head-fs) * var(--u));
+  line-height: 1.05;
+  letter-spacing: calc(-2 * var(--u));
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #0a0a0a;
+}
+/* the bold emphasis the reference puts on the last two words */
+.art__heading-lead { font-weight: 500; color: #8e8e8e; }
+
+.art__controls {
+  display: flex;
+  flex: 0 0 auto;
+  gap: calc(6 * var(--u));
+}
+
+.art__btn {
+  display: grid;
+  place-items: center;
+  width: calc(var(--btn) * var(--u));
+  height: calc(var(--btn) * var(--u));
+  border-radius: 100px;
+  background: #f1f1f1;
+  color: #0a0a0a;
+  cursor: pointer;
+}
+.art__btn svg { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+.art__btn:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 2px; }
+
+/* ---- the row -------------------------------------------------------- */
+
+/*
+ * The row scrolls natively, so a swipe, a trackpad and the keyboard all
+ * work without a line of JavaScript; the loop only drives `scrollLeft`.
+ * The bar itself is hidden — the arrows are the control.
+ */
+.art__viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+}
+.art__viewport::-webkit-scrollbar { display: none; }
+.art__viewport:focus-visible { outline: 2px solid #0a0a0a; outline-offset: -4px; }
+
+.art__track {
+  display: flex;
+  width: max-content;
+  gap: calc(var(--card-gap) * var(--u));
+}
+
+/*
+ * The black frame is the card, not the picture: the supplied files are
+ * full-bleed photographs, and the reference sets every one of them in the
+ * same dark surround.
+ */
+.art__card {
+  flex: 0 0 auto;
+  width: calc(var(--card-w) * var(--u));
+  height: calc(var(--card-h) * var(--u));
+  margin: 0;
+  padding: calc(var(--frame) * var(--u));
+  border-radius: calc(var(--card-r) * var(--u));
+  background: #000000;
+}
+
+.art__card img {
+  width: 100%;
+  height: 100%;
+  border-radius: calc((var(--card-r) - var(--frame)) * var(--u));
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* ---- motion --------------------------------------------------------- *
+ * The advance itself is paused in the component under reduced motion —
+ * the row then only moves when the visitor moves it, by swipe, trackpad,
+ * keyboard or the arrows, which all still work.
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .art__btn { transition: background-color 200ms var(--ease-out), scale 220ms var(--ease-out); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .art__btn:hover { background: #e2e2e2; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .art__btn:hover { scale: 1.06; }
+}
+
+/* ---- tablet --------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .art {
+    --pad-x:    24;
+    --pad-top:  34;
+    --pad-bot:  22;
+    --card-w:   340;
+    --card-h:   310;
+    --card-gap: 16;
+    --card-r:   18;
+    --frame:    6;
+    --btn:      44;
+
+    padding-top: 16px;
+  }
+  .art__panel {
+    width: calc(100% - 40px);
+    padding-bottom: calc(var(--pad-bot) * 1px);
+    border-radius: 20px;
+  }
+  .art__head {
+    padding: calc(var(--pad-top) * 1px) calc(var(--pad-x) * 1px) 22px;
+  }
+  .art__heading { font-size: 30px; letter-spacing: -1.2px; }
+  .art__btn { width: 44px; height: 44px; }
+  .art__btn svg { width: 17px; height: 17px; }
+  .art__controls { gap: 6px; }
+  .art__track { gap: calc(var(--card-gap) * 1px); }
+  .art__card {
+    width: calc(var(--card-w) * 1px);
+    height: calc(var(--card-h) * 1px);
+    padding: calc(var(--frame) * 1px);
+    border-radius: calc(var(--card-r) * 1px);
+  }
+  .art__card img { border-radius: calc((var(--card-r) - var(--frame)) * 1px); }
+}
+
+/* ---- phone ---------------------------------------------------------- */
+
+@media (max-width: 759px) {
+  .art {
+    --pad-x:    16;
+    --pad-top:  26;
+    --pad-bot:  16;
+    --card-w:   232;
+    --card-h:   212;
+    --card-gap: 12;
+    --card-r:   14;
+    --frame:    5;
+    --btn:      38;
+
+    padding-top: 14px;
+  }
+  .art__panel { width: calc(100% - 24px); border-radius: 18px; }
+  .art__head { padding: 26px 16px 18px; gap: 12px; }
+  .art__heading { font-size: clamp(19px, 5.6vw, 26px); letter-spacing: -0.8px; }
+  .art__btn { width: 38px; height: 38px; }
+  .art__btn svg { width: 15px; height: 15px; }
+}

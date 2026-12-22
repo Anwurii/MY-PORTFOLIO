@@ -70,8 +70,8 @@ the response, which is the point of the Next.js move: most AI crawlers and
 several search crawlers do not execute JavaScript.
 
 Keep it that way. Only these are `'use client'`, and only because they hold
-state or touch browser APIs: `Nav`, `Reveal`, `CopyEmail`, `BackToTop`,
-`ProjectHighlight`. Everything else is a server component — the company
+state or touch browser APIs: `Nav`, `Reveal`, `CopyEmail`, `CopyEmailLink`,
+`BackToTop`, `Art`. Everything else is a server component — the company
 carousel included, which is why it has no controls. Before adding
 `'use client'` to a section, check whether the interactive part can be split
 into a small leaf component instead.
@@ -213,6 +213,15 @@ reintroduce a `:root[data-theme='light']` block.
   `--nav-y` changes, so each breakpoint keeps its own centring (`-50%` on
   desktop, none on the phone). `.nav:focus-within` pins it open, so a
   keyboard visitor never lands on something off-screen.
+- The art carousel runs on the viewport's own `scrollLeft`, not on a
+  transform. That is what makes a swipe, a trackpad flick, the keyboard
+  and the arrows all drive the same thing, and the infinite wrap is then
+  one subtraction — invisible because the sequence either side of it is
+  identical. One rAF loop owns the position: it advances it, interpolates
+  it while an arrow press is in flight, and otherwise leaves whatever the
+  visitor's own scrolling left behind. Reading `reduced.matches` inside
+  the loop rather than once means the OS setting takes effect without a
+  reload, and the arrows keep working under it.
 - The company carousel's 80px spacing is a trailing margin on the item, never
   a flex `gap` on the row. That is what makes the six copies abut, the track
   a whole number of rows wide, and `translateX(-16.6667%)` exactly one row.
@@ -229,6 +238,10 @@ reintroduce a `:root[data-theme='light']` block.
 4. ✅ Refinement pass: endless ticker, project links + case studies, FAQ
    hover, custom cursor, footer headline reveal, footer cards, real social
    links, perspective grid
+5b. ✅ Redesign, section 2 — "A display of my art": the white 20px panel,
+    the heading with its bold second half, two round controls, and an
+    endless row of 605 × 549 framed cards that runs out of both panel
+    edges. The eighteen supplied pictures are in `public/images/art`.
 5a. ✅ Redesign, section 1 — the new navigation (content-sized 100px pill,
     1px white border, one 40 of spacing throughout) and the new hero
     (avatar, name, "Open to work", two paragraphs, one sentence whose five

@@ -43,6 +43,12 @@ export interface Annotation {
   tilt: number
 }
 
+/** One picture in the art carousel. */
+export interface ArtItem {
+  src: string
+  alt: string
+}
+
 /** One company in the carousel under the hero. */
 export interface Company {
   id: string
@@ -164,6 +170,40 @@ export const site = {
      */
     { label: 'Resume', href: RESUME_URL, kind: 'file' },
   ] satisfies NavLink[],
+
+  /*
+   * A display of my art.
+   *
+   * The eighteen pictures supplied with the redesign brief, in the order
+   * they were given, which is the order the carousel runs them in. The
+   * descriptions are of what each picture shows \u2014 no captions were
+   * supplied, so none are claimed.
+   */
+  art: {
+    heading: { lead: 'A DISPLAY OF ', strong: 'MY ART' },
+    prev: 'Previous pictures',
+    next: 'Next pictures',
+    items: [
+      { src: '/images/art/art-01.jpg', alt: 'Circles discovery screens open in Figma on a laptop' },
+      { src: '/images/art/art-02.jpg', alt: 'A dark settings screen with badges, shown beside its Figma frames' },
+      { src: '/images/art/art-03.jpg', alt: 'The same settings screen in its light theme, beside its Figma frames' },
+      { src: '/images/art/art-04.jpg', alt: 'Circles onboarding screens in Figma, with photo collages and pink type' },
+      { src: '/images/art/art-05.jpg', alt: 'Circles messaging screens in Figma, a conversation beside the inbox' },
+      { src: '/images/art/art-06.jpg', alt: 'A finance dashboard held on a phone in front of the design file' },
+      { src: '/images/art/art-07.jpg', alt: 'A finance app welcome screen held on a phone in front of the design file' },
+      { src: '/images/art/art-08.jpg', alt: 'An events screen held on a phone in front of the design file' },
+      { src: '/images/art/art-09.jpg', alt: 'Podcast screens laid out in Figma on a laptop' },
+      { src: '/images/art/art-10.jpg', alt: 'A progress screen with streaks and badges, beside its Figma frames' },
+      { src: '/images/art/art-11.jpg', alt: 'A podcast player screen, beside its Figma frames' },
+      { src: '/images/art/art-12.jpg', alt: 'Four app screens arranged in a grid on orange and white' },
+      { src: '/images/art/art-13.jpg', alt: 'Quiz screens in Figma, a sticky note pinned to a blue card' },
+      { src: '/images/art/art-14.jpg', alt: 'Three onboarding screens for a money transfer app, side by side' },
+      { src: '/images/art/art-15.jpg', alt: 'An events app onboarding screen open in Figma on a laptop' },
+      { src: '/images/art/art-16.jpg', alt: 'A job-search website redesign laid out in Figma on a laptop' },
+      { src: '/images/art/art-17.jpg', alt: 'Events app screens in Figma, a listing beside its detail view' },
+      { src: '/images/art/art-18.jpg', alt: 'Money transfer onboarding and sign-up screens open in Figma' },
+    ] satisfies ArtItem[],
+  },
 
   hero: {
     /*
