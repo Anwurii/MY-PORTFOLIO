@@ -191,6 +191,15 @@ reintroduce a `:root[data-theme='light']` block.
   and change where the copy breaks. Solve tracking from measured widths
   and say so in the stylesheet, as Process.css does — the switch back is
   always a couple of tokens.
+- Selected work's heading sits BETWEEN the two rows while still coming
+  first in the document, where it belongs as the section's label. The
+  section is the grid, the `<ol>` is `display: contents`, and its items
+  are placed in rows 1 and 3 with the heading in row 2. `role="list"` on
+  the `<ol>` is deliberate: `display: contents` drops list semantics in
+  several browsers and the role puts them back.
+- `seo.ts` reads `work.heading`. It is an object now, so the schema.org
+  ItemList name joins its two halves — an object there would have
+  serialised as "[object Object]".
 - The process cards animate whole. The brief asks for the number and the
   text to feel part of the card rather than to arrive separately, so
   nothing inside a card has its own transition.
@@ -239,6 +248,9 @@ reintroduce a `:root[data-theme='light']` block.
 4. ✅ Refinement pass: endless ticker, project links + case studies, FAQ
    hover, custom cursor, footer headline reveal, footer cards, real social
    links, perspective grid
+5d. ✅ Redesign, section 4 — Selected work rebuilt as two columns of 533
+    with the heading between the rows, and the caption rising into the
+    card from below its own edge while the picture holds still.
 5c. ✅ Redesign, section 3 — "Ideas in, results out" rebuilt from the
     lattice into four #070707 cards on a 1382.6 grid, each with its
     numeral faint in the top corner and its text at the foot, and a

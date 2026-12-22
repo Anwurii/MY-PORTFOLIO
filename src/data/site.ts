@@ -318,8 +318,13 @@ export const site = {
   },
 
   work: {
-    heading: 'SELECTED WORK',
-    /** Supplied with the brief, kept verbatim. */
+    /* two-tone and centred, as the redesign reference sets it */
+    heading: { lead: 'SELECTED ', strong: 'WORK' },
+    /*
+     * The introduction the first design carried. The redesign's reference
+     * has no paragraph in this section — the heading sits alone between
+     * the two rows — so it is kept but no longer rendered.
+     */
     intro:
       'A few projects that show how I turn ideas and complex problems into clear, usable experiences.',
     /** Shown on the preview on touch and keyboard focus. */

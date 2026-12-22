@@ -70,7 +70,7 @@ export function buildJsonLd() {
   const work = {
     '@type': 'ItemList',
     '@id': `${SITE_URL}/#selected-work`,
-    name: site.work.heading,
+    name: `${site.work.heading.lead}${site.work.heading.strong}`,
     itemListElement: site.work.projects.map((p, i) => ({
       '@type': 'ListItem',
       position: i + 1,
