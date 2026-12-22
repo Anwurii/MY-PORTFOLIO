@@ -1,8 +1,6 @@
 import { Nav } from '../components/Nav/Nav'
 import { Hero } from '../components/Hero/Hero'
 import { Art } from '../components/Art/Art'
-import { Companies } from '../components/Companies/Companies'
-import { Statement } from '../components/Statement/Statement'
 import { SelectedWork } from '../components/SelectedWork/SelectedWork'
 import { Experience } from '../components/Experience/Experience'
 import { Process } from '../components/Process/Process'
@@ -21,12 +19,8 @@ export default function HomePage() {
       <main id="main">
         <Hero />
         <Art />
-        {/* The new reference has no company carousel here — the teams move
-            into the experience panel when that section is rebuilt. */}
-        <Companies />
-        <SelectedWork />
-        <Statement />
         <Process />
+        <SelectedWork />
         <Experience />
         <Faq />
       </main>

@@ -85,6 +85,8 @@ export interface Project {
 }
 
 export interface ExperienceEntry {
+  /** the brand tile shown in the panel while this entry is hovered */
+  logo: string
   id: string
   company: string
   /**
@@ -303,6 +305,10 @@ export const site = {
    * Every mark is a file the owner supplied. Do not add an entry without
    * one: an invented or downloaded mark would misrepresent a real company.
    */
+  /*
+   * NO LONGER RENDERED. The carousel is gone; "Teams I've built with…" and
+   * the brand tile in the experience panel took its place.
+   */
   companies: {
     label: 'Teams I’ve designed for',
     items: [
@@ -426,6 +432,11 @@ export const site = {
     headline:
       '5+ years in product design, transitioned from marketing to product design.',
     cta: 'See more experience',
+
+    /* The figure the panel counts up to, and the line beneath it. */
+    countTo: 5,
+    countSuffix: '+',
+    teams: 'Teams I\u2019ve built with\u2026',
     resume: {
       title: 'Résumé',
       close: 'Close',
@@ -441,24 +452,27 @@ export const site = {
     entries: [
       {
         id: 'senta',
+        logo: '/images/brands/senta.png',
         company: 'Senta Finance',
         employment: 'Full-time',
-        years: '2025–Present',
+        years: '2025 – Present',
         summary:
           'Redesigned multi-market onboarding and KYC to improve clarity and trust.',
         caseStudySlug: 'senta-app',
       },
       {
         id: 'jobtech',
+        logo: '/images/brands/jobtech-alliance.png',
         company: 'Jobtech Alliance',
         employment: 'Contract',
-        years: '2025–2026',
+        years: '2025',
         summary:
           'Led the visual redesign of Jobtech Alliance’s public website, translating the organization’s mission.',
         caseStudySlug: null,
       },
       {
         id: 'kariiya',
+        logo: '/images/brands/kariiya.png',
         company: 'Kariiya',
         employment: 'Contract',
         years: '2025',
@@ -468,6 +482,7 @@ export const site = {
       },
       {
         id: 'ask-gavyn',
+        logo: '/images/brands/ask-gavyn.png',
         company: 'Ask Gavyn AI',
         employment: 'Part-time',
         years: '2025',
@@ -476,12 +491,15 @@ export const site = {
         caseStudySlug: null,
       },
       {
-        id: 'nexumi',
-        company: 'Nexumi',
-        employment: 'Contract',
-        years: '2024–2025',
+        /* Nexumi in the first design; the redesign's reference and brief
+           both put My Thrift here, and the supplied mark is its own. */
+        id: 'my-thrift',
+        logo: '/images/brands/my-thrift.png',
+        company: 'My Thrift',
+        employment: 'Part-time',
+        years: '2024',
         summary:
-          'Unified multi-channel messaging through research and design systems.',
+          'Redesigned vendor dashboards and multi-store workflows, cutting task completion time by 50% and improving merchant efficiency and satisfaction.',
         caseStudySlug: null,
       },
     ] satisfies ExperienceEntry[],
@@ -521,6 +539,10 @@ export const site = {
   },
 
   /*
+   * NO LONGER RENDERED. The redesign's reference has no statement section;
+   * the hero's two paragraphs say this instead. Kept so the copy is not
+   * lost — put <Statement /> back in page.tsx to restore it.
+   *
    * The statement between Selected Work and Selected experience.
    *
    * Three centred lines; the last one cycles. `rotating[0]` is also the

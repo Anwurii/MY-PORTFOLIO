@@ -169,13 +169,14 @@ reintroduce a `:root[data-theme='light']` block.
 - The site is dark-first with a working light theme (`data-theme` on `<html>`,
   see `src/hooks/useTheme.ts`). Every new section must use the colour tokens,
   never a hard-coded `#000` or `#fff`, so both themes keep working.
-- Sections in order: Nav · Hero · Companies · Selected Work · Statement ·
-  Ideas In, Results Out · Selected experience · Before You Ask · Footer.
-  The process section follows the statement directly, which is why the
-  statement is no longer held to `100svh` — that was leaving a third of a
-  screen of empty ground above its headline. The closing
-  headline and the sticker collage are part of the footer panel now, not a
-  section of their own.
+- Sections in order: Nav · Hero · A display of my art · Ideas In, Results
+  Out · Selected Work · Selected experience · Before You Ask · Footer.
+  The company carousel and the statement are gone: the redesign's
+  reference has neither, "Teams I've built with…" and the brand tile in
+  the experience panel replaced the first, and the hero's two paragraphs
+  the second. Their copy is still in `site.ts`, marked as no longer
+  rendered. The closing headline and the sticker collage are part of the
+  footer panel, not a section of their own.
 - Both headline lines are flat, solid `--c-fg`. No text-shadow, no filter, no
   duplicated glow layer — the design has no halo behind ANWURII.
 - Before You Ask is four static cards, not an accordion: the reference
@@ -191,6 +192,15 @@ reintroduce a `:root[data-theme='light']` block.
   and change where the copy breaks. Solve tracking from measured widths
   and say so in the stylesheet, as Process.css does — the switch back is
   always a couple of tokens.
+- The experience panel's brand tile follows the pointer with `:has()`,
+  not with state — which is why that section is still a server component.
+  It needs a pointer, so under `(hover: none)` each row carries its own
+  mark instead and the tile keeps its default.
+- The years figure counts up through a registered `@property --n` read
+  back out by a CSS counter. Its `initial-value` is the end of the count,
+  so a browser that cannot animate it simply shows 5. Reset the counter
+  on the paragraph, never on the same pseudo-element that reads it —
+  that renders nothing at all.
 - Selected work's heading sits BETWEEN the two rows while still coming
   first in the document, where it belongs as the section's label. The
   section is the grid, the `<ol>` is `display: contents`, and its items
@@ -248,6 +258,10 @@ reintroduce a `:root[data-theme='light']` block.
 4. ✅ Refinement pass: endless ticker, project links + case studies, FAQ
    hover, custom cursor, footer headline reveal, footer cards, real social
    links, perspective grid
+5e. ✅ Redesign, section 5 — the white experience panel: the counting
+    figure, the brand tile that follows the pointer, the five-row history
+    and the pill. The company carousel and the statement came out here,
+    and the page is now in the reference's order.
 5d. ✅ Redesign, section 4 — Selected work rebuilt as two columns of 533
     with the heading between the rows, and the caption rising into the
     card from below its own edge while the picture holds still.

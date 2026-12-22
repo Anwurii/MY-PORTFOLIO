@@ -1,181 +1,353 @@
 /* ------------------------------------------------------------------ *
  * Selected experience.
  *
- * Numbers are CSS px at the 1512 design frame. The column split is the one
- * Selected Work uses — 400 / 96 / 808 inside the 1304 container — so the two
- * sections line up down the page.
+ * Measured from the redesign reference (514 × 2000 for the 1512 frame,
+ * so image px × 2.9416). CSS px at that frame:
  *
- * No column rules and no cell borders: the only line is a hairline between
- * entries, which is what the layout reference uses to separate them.
+ *   panel      x 21.6..1488.4 → 1467 wide, inset 21, white
+ *   figure     "5+" cap top 51 below the panel, inset 43
+ *   tile       170 square, its foot level with the list's
+ *   list       x 647..1449 → 802 wide, 39 in from the panel's right
+ *   rows       parted by a hairline; 37 from a rule to the next cap,
+ *              26 from the last line down to the next rule
+ *   button     210 × 59, a pill, below the list
  * ------------------------------------------------------------------ */
 .exp {
-  padding-top: calc(96 * var(--u));
-  padding-bottom: calc(96 * var(--u));
+  --pu:        var(--u);
+
+  --panel-w:   1467;
+  --panel-r:   20;
+  --pad:       43;
+
+  --list-w:    802;
+  --tile:      170;
+
+  --fig-fs:    42;
+  --teams-fs:  24;
+
+  --co-fs:     24;
+  --sum-fs:    20;
+  --sum-lh:    30;
+  --row-top:   29;
+  --row-bot:   26;
+
+  --ink:       #0a0a0a;
+  --muted:     #8e8e8e;
+  --rule:      #e6e6e6;
+
+  --rise: cubic-bezier(0.16, 1, 0.3, 1);
+
+  padding-block: calc(40 * var(--u)) calc(40 * var(--u));
 }
 
-.exp__grid {
-  width: calc(1304 * var(--u));
-  margin-inline: auto;
+.exp__panel {
   display: grid;
-  grid-template-columns: calc(440 * var(--u)) 1fr;
-  column-gap: calc(80 * var(--u));
-  align-items: start;
+  grid-template-columns: 1fr calc(var(--list-w) * var(--pu));
+  width: calc(var(--panel-w) * var(--pu));
+  margin-inline: auto;
+  padding: calc(var(--pad) * var(--pu));
+  border-radius: calc(var(--panel-r) * var(--pu));
+  background: #ffffff;
+  color: var(--ink);
 }
 
-/* ---- the headline -------------------------------------------------- */
+/* ---- the figure, the line and the tile ------------------------------ */
+
+.exp__left {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  padding-right: calc(24 * var(--pu));
+}
+
+.exp__count {
+  margin: 0;
+  font-size: calc(var(--fig-fs) * var(--pu));
+  line-height: 1.1;
+  letter-spacing: calc(-0.42 * var(--pu));
+  font-weight: 700;
+  color: var(--ink);
+}
 
 /*
- * One muted statement, wrapping in its own column the way the reference's
- * left block does. #999 on black measures 6.19:1, comfortably past AA for
- * text this size.
+ * The figure counts up. --n is a real integer custom property, so it can
+ * be animated and read straight back out through a counter; its initial
+ * value is the end of the count, which is what any browser that cannot
+ * animate it simply shows.
  */
-.exp__headline {
-  margin: 0;
-  max-width: calc(420 * var(--u));
-  font-size: calc(52 * var(--u));
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  font-weight: 500;
-  color: var(--c-heading-gray);
+@property --n {
+  syntax: '<integer>';
+  initial-value: 5;
+  inherits: false;
 }
 
-/* ---- the history --------------------------------------------------- */
+/* the counter is reset on the paragraph and read by the span's own
+   generated content: resetting and reading it on the same pseudo-element
+   renders nothing at all */
+.exp__count { counter-reset: n var(--n); }
+.exp__num::after { content: counter(n); }
+
+.exp__teams {
+  margin: calc(6 * var(--pu)) 0 0;
+  font-size: calc(var(--teams-fs) * var(--pu));
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+/*
+ * `margin-top: auto` puts the tile's foot on the list's, which is where
+ * the reference has it — level with the bottom of the last row, above
+ * the button.
+ */
+.exp__tile {
+  position: relative;
+  margin-top: auto;
+  width: calc(var(--tile) * var(--pu));
+  height: calc(var(--tile) * var(--pu));
+  overflow: clip;
+}
+
+.exp__mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+/* Senta is what the tile shows when the pointer is on no row */
+.exp__mark--senta { opacity: 1; }
+
+/* ---- the history ----------------------------------------------------- */
 
 .exp__list {
+  grid-area: 1 / 2;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.exp__item {
-  padding-block: calc(30 * var(--u));
+.exp__row {
+  position: relative;
+  padding-block: calc(var(--row-top) * var(--pu)) calc(var(--row-bot) * var(--pu));
+  border-bottom: 1px solid var(--rule);
 }
-.exp__item + .exp__item { border-top: 1px solid var(--c-hairline); }
-.exp__item:first-child { padding-top: 0; }
+.exp__row:first-child { padding-top: 0; }
+.exp__row:last-child { border-bottom: 0; }
 
-/*
- * Company on the left, year at the right edge, sharing one baseline — the
- * arrangement the reference uses. `baseline` alignment rather than a fixed
- * height, so a long company name can wrap without dragging the year down.
- */
 .exp__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: calc(24 * var(--u));
+  gap: calc(24 * var(--pu));
 }
 
-/*
- * Company and employment type share a size and weight — 30px Medium — and
- * are told apart by colour alone, as the reference does it. No Helvetica
- * Neue font files were supplied, so 500 resolves to the system
- * Helvetica Neue Medium on macOS and iOS, and to Arial elsewhere.
- */
 .exp__company {
   margin: 0;
-  font-size: calc(30 * var(--u));
-  line-height: 1.22;
-  letter-spacing: -0.03em;
-  font-weight: 500;
-  color: var(--c-fg);
+  font-size: calc(var(--co-fs) * var(--pu));
+  line-height: 1.25;
+  letter-spacing: calc(-0.2 * var(--pu));
+  font-weight: 700;
+  color: var(--ink);
 }
+.exp__kind { font-weight: 400; color: var(--muted); }
 
-.exp__employment {
-  font-weight: 500;
-  color: var(--c-fg-muted);
-}
+.exp__link { text-decoration: none; }
+.exp__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.exp__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px; }
 
 .exp__years {
+  flex: 0 0 auto;
   margin: 0;
-  flex: none;
-  font-size: calc(20 * var(--u));
-  line-height: 1.4;
-  letter-spacing: calc(-0.5 * var(--u));
-  color: var(--c-fg-muted);
+  font-size: calc(var(--co-fs) * var(--pu));
+  line-height: 1.25;
+  letter-spacing: calc(-0.2 * var(--pu));
+  font-weight: 700;
+  color: var(--ink);
   white-space: nowrap;
 }
 
 .exp__summary {
-  margin: calc(12 * var(--u)) 0 0;
-  max-width: calc(620 * var(--u));
-  font-size: calc(20 * var(--u));
-  line-height: calc(28 * var(--u));
-  letter-spacing: calc(-0.5 * var(--u));
-  color: var(--c-fg-muted);
+  margin: calc(8 * var(--pu)) 0 0;
+  max-width: calc(690 * var(--pu));
+  font-size: calc(var(--sum-fs) * var(--pu));
+  line-height: calc(var(--sum-lh) * var(--pu));
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--muted);
 }
 
-/* Only the entries that have a case study are links at all. */
-.exp__link {
-  color: inherit;
-  text-decoration: none;
-  text-underline-offset: calc(5 * var(--u));
-}
-.exp__link:hover { text-decoration: underline; }
-.exp__link:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-/* ---- motion -------------------------------------------------------- *
- * Measured from the reference's own experience list: each entry comes up
- * 10px with opacity, transform over 500ms and opacity over 400ms on
- * cubic-bezier(0.23, 1, 0.32, 1), staggered 100ms + index × 45ms.
- *
- * The list is the thing that is observed, and the entries stagger off --i
- * underneath it, so the cascade keeps its rhythm however the visitor
- * arrives. The reference's own left column has no separate headline
- * reveal — only a digit roller on its number — so the headline here takes
- * the same motion as the entries, with no delay.
+/* ---- the button ------------------------------------------------------ *
+ * The trigger belongs to ResumeModal, which owns the dialog; only its
+ * shape changes here. 210 x 59 and a pill, as the reference has it.
  * ------------------------------------------------------------------ */
-@media (prefers-reduced-motion: no-preference) {
-  .exp__headline,
-  .exp__item {
-    opacity: 0;
-    transform: translateY(10px);
-    transition:
-      opacity 400ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms),
-      transform 500ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms);
-  }
-  .exp__item { --d: calc(100ms + var(--i, 0) * 45ms); }
+.exp__foot {
+  grid-area: 2 / 2;
+  margin-top: calc(34 * var(--pu));
+}
 
-  .exp__headline.is-in,
-  .exp__list.is-in .exp__item {
+.exp__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(210 * var(--pu));
+  height: calc(59 * var(--pu));
+  padding-inline: calc(26 * var(--pu));
+  border-radius: 100px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: calc(18 * var(--pu));
+  line-height: 1;
+  letter-spacing: calc(-0.2 * var(--pu));
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.exp__cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .exp__cta:hover { background: #2a2a2a; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exp__cta { transition: background-color 200ms var(--ease-out); }
+}
+
+/* ---- the tile follows the pointer ------------------------------------ *
+ * No state and no JavaScript: `:has()` lets the panel ask which row is
+ * under the pointer or holds focus, and the tile answers. That is the
+ * whole interaction, and it is why this section is still a server
+ * component.
+ *
+ * It needs a pointer, so where there is none the mark is brought to the
+ * row instead — see the `hover: none` block below.
+ * ------------------------------------------------------------------ */
+.exp__row-mark { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .exp__panel:has(.exp__row--senta:hover)      .exp__mark--senta,
+  .exp__panel:has(.exp__row--jobtech:hover)    .exp__mark--jobtech,
+  .exp__panel:has(.exp__row--kariiya:hover)    .exp__mark--kariiya,
+  .exp__panel:has(.exp__row--ask-gavyn:hover)  .exp__mark--ask-gavyn,
+  .exp__panel:has(.exp__row--my-thrift:hover)  .exp__mark--my-thrift,
+  .exp__panel:has(.exp__row--senta:focus-within)     .exp__mark--senta,
+  .exp__panel:has(.exp__row--jobtech:focus-within)   .exp__mark--jobtech,
+  .exp__panel:has(.exp__row--kariiya:focus-within)   .exp__mark--kariiya,
+  .exp__panel:has(.exp__row--ask-gavyn:focus-within) .exp__mark--ask-gavyn,
+  .exp__panel:has(.exp__row--my-thrift:focus-within) .exp__mark--my-thrift {
     opacity: 1;
-    transform: none;
+  }
+
+  /* while any row is hovered, the default stops being the default */
+  .exp__panel:has(.exp__row:hover) .exp__mark--senta,
+  .exp__panel:has(.exp__row:focus-within) .exp__mark--senta {
+    opacity: 0;
+  }
+  .exp__panel:has(.exp__row--senta:hover) .exp__mark--senta,
+  .exp__panel:has(.exp__row--senta:focus-within) .exp__mark--senta {
+    opacity: 1;
   }
 }
 
-/* ---- tablet -------------------------------------------------------- */
+/* ---- motion ----------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .exp__mark { transition: opacity 320ms var(--ease-out); }
+
+  .exp__left,
+  .exp__row,
+  .exp__foot {
+    opacity: 0;
+    translate: 0 26px;
+    transition:
+      opacity 600ms var(--ease-out) var(--d, 0ms),
+      translate 740ms var(--rise) var(--d, 0ms);
+  }
+  .exp__left { --d: 60ms; }
+  .exp__row  { --d: calc(140ms + var(--i) * 80ms); }
+  .exp__foot { --d: 560ms; }
+
+  .exp.is-in .exp__left,
+  .exp.is-in .exp__row,
+  .exp.is-in .exp__foot { opacity: 1; translate: 0 0; }
+
+  /* one pass, on arrival, and it stops on the figure */
+  .exp.is-in .exp__count { animation: exp-count 980ms linear both; }
+  @keyframes exp-count {
+    from { --n: 1; }
+    to   { --n: 5; }
+  }
+}
+
+/* ---- no pointer: every row carries its own mark ----------------------- */
+
+@media (hover: none) {
+  .exp__row { padding-left: calc(56 * var(--pu)); }
+  .exp__row-mark {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: calc(var(--row-top) * var(--pu));
+    width: calc(40 * var(--pu));
+    height: calc(40 * var(--pu));
+    border-radius: calc(6 * var(--pu));
+    object-fit: cover;
+  }
+  .exp__row:first-child .exp__row-mark { top: 0; }
+}
+
+/* ---- tablet ------------------------------------------------------------ */
 
 @media (max-width: 1023px) {
-  .exp { padding-block: 56px; }
-  .exp__grid {
-    width: auto;
-    margin-inline: 24px;
-    grid-template-columns: 1fr;
-    row-gap: 40px;
+  .exp {
+    --pu:       1px;
+    --pad:      26;
+    --panel-r:  20;
+    --tile:     108;
+    --fig-fs:   32;
+    --teams-fs: 17;
+    --co-fs:    18;
+    --sum-fs:   15;
+    --sum-lh:   23;
+    --row-top:  20;
+    --row-bot:  18;
+
+    padding-block: 28px;
   }
-  .exp__headline { font-size: 34px; max-width: none; }
-  .exp__company { font-size: 24px; }
-  .exp__years { font-size: 16px; }
-  .exp__summary { font-size: 16px; line-height: 23px; max-width: none; }
-  .exp__item { padding-block: 20px; }
+  .exp__panel {
+    grid-template-columns: 1fr;
+    width: calc(100% - 40px);
+    padding: calc(var(--pad) * 1px);
+  }
+  .exp__left  { grid-area: 1 / 1; padding-right: 0; }
+  .exp__list  { grid-area: 2 / 1; margin-top: 26px; }
+  .exp__foot  { grid-area: 3 / 1; margin-top: 24px; }
+
+  /* stacked, the tile sits under the line rather than at the foot of a
+     column that no longer exists */
+  .exp__tile { margin-top: 18px; }
+  .exp__summary { max-width: none; }
 }
 
-/* ---- phone: the figure sits above the list ------------------------- */
+/* ---- phone -------------------------------------------------------------- */
 
 @media (max-width: 759px) {
-  .exp { padding-block: 40px; }
-  .exp__grid { margin-inline: 20px; row-gap: 32px; }
-  .exp__headline { font-size: 27px; }
+  .exp {
+    --pad:      18;
+    --tile:     86;
+    --fig-fs:   28;
+    --teams-fs: 16;
+    --co-fs:    16;
+    --sum-fs:   14;
+    --sum-lh:   21;
+    --row-top:  16;
+    --row-bot:  14;
 
-  /*
-   * The year drops under the company rather than squeezing against it, so
-   * neither has to wrap awkwardly at phone width.
-   */
-  .exp__head {
-    display: block;
+    padding-block: 20px;
   }
-  .exp__years { margin-top: 2px; }
+  .exp__panel { width: calc(100% - 24px); border-radius: 18px; }
+
+  /* the year drops under the company rather than squeezing beside it */
+  .exp__head { flex-direction: column; align-items: flex-start; gap: 2px; }
 }
